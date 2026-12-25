@@ -2,7 +2,22 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" id="vp">
+<script>
+  // スマホ・タブレット：画面を縮めるのではなく、ページの幅そのものを 1180×820 が入る大きさにする
+  // （ふつうのWebページと同じ作りになり、スクロールは端末の動きのまま）
+  window.fitPage = function () {
+    var vv = window.visualViewport;
+    if (window.top !== window.self || !vv || !vv.width || !matchMedia('(pointer: coarse)').matches) return 0;
+    var ar = vv.width / vv.height, dw = vv.width * vv.scale; // 端末の画面の形と幅
+    var need = Math.max(1180, Math.ceil(820 * ar)), s = (dw / need).toFixed(4);
+    var c = 'width=' + need + ', initial-scale=' + s + ', minimum-scale=' + s + ', maximum-scale=' + s + ', user-scalable=no, viewport-fit=cover';
+    var m = document.getElementById('vp');
+    if (Math.abs(need - (window.fitPageW || 0)) > 3) { window.fitPageW = need; m.setAttribute('content', c); }
+    return ar;
+  };
+  try { window.fitPage(); } catch (e) {}
+</script>
 <meta name="robots" content="noindex,nofollow">
 <title>パルプンテ ツール</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -75,10 +90,8 @@
     line-height: 1.45;
   }
 
-  /* スマホ：縮めた画面の中は、スクロールを自前で動かす（下の「スマホのスワイプ」） */
-  html.sw #stage, html.sw #stage * { touch-action: none; }
-  html.sw #stage { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-  html.sw #stage input, html.sw #stage textarea { -webkit-user-select: text; user-select: text; }
+  /* 続けて押しても拡大しない。スクロールは端末まかせ */
+  * { touch-action: manipulation; }
 
   .en { font-family: 'Unbounded', Arial, sans-serif; font-variant-numeric: tabular-nums; }
   :root { color-scheme: light; }
@@ -859,15 +872,20 @@
   .sum-strip span { font-size: 12px; font-weight: 800; color: var(--muted); }
   .sum-strip b { font-size: 20px; font-weight: 600; }
   .sum-strip small { font-size: 12px; margin-left: 2px; }
-  .grid-wrap { flex: 1; min-height: 0; display: flex; flex-direction: row; border: 1px solid #CFC6E6; border-radius: 6px; overflow: hidden; --rh: 30px; }
-  .g-left { flex: none; display: flex; flex-direction: column; border-right: 2px solid #CFC6E6; }
-  .g-right { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-  .g-body.gl { overflow-y: auto; overflow-x: hidden; scrollbar-width: none; scrollbar-gutter: auto; }
-  .g-body.gl::-webkit-scrollbar { display: none; }
+  .grid-wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; border: 1px solid #CFC6E6; border-radius: 6px; overflow: hidden; --rh: 30px; }
+  /* 表はスクロールする箱が1つだけ。見出し・合計・日付の列は sticky で端に留める */
+  .g-scroll { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+  .g-in { min-width: 100%; width: max-content; min-height: 100%; display: flex; flex-direction: column; }
+  .g-row { display: flex; flex: none; }
+  .g-row.g-body { flex: 1 0 auto; }
+  .g-left { flex: none; width: var(--fw); position: sticky; left: 0; z-index: 1; border-right: 2px solid #CFC6E6; background: #FFFFFF; }
+  .g-right { flex: none; width: max(var(--tw), var(--vw)); }
+  .g-head { position: sticky; top: 0; z-index: 3; box-shadow: 0 -4px 0 #F3F0FA; } /* 影：端のすき間から行がのぞかないように */
+  .g-foot { position: sticky; bottom: 0; z-index: 3; box-shadow: 0 4px 0 #F3F0FA; }
   .g-left .grid-tbl .g-first { border-right: none; }
-  .grid-wrap.big .g-right .grid-tbl { width: var(--tw); min-width: 100%; }
-  .grid-wrap.big .g-body { overflow-x: auto; }
-  .grid-wrap.big .g-body::-webkit-scrollbar:horizontal { height: 0; }
+  .h-row { flex: none; display: flex; position: relative; z-index: 4; background: #F3F0FA; }
+  .h-row .h-bar.blank { width: var(--fw); border-right: 2px solid #CFC6E6; }
+  .h-row #gridHBar { flex: 1; min-width: 0; }
   .h-bar { flex: none; position: relative; height: 18px; background: #F3F0FA; border-top: 1px solid #CFC6E6; cursor: pointer; touch-action: none; }
   .h-bar.blank { cursor: default; }
   .h-bar.still, .h-bar.still .h-thumb { cursor: default; }
@@ -877,9 +895,6 @@
   .grid-wrap.big .grid-tbl { font-size: var(--tpx); }
   .grid-wrap.big .grid-tbl .h-unit { font-size: calc(var(--tpx) - 1px); }
   .grid-wrap.big .g-first { padding-left: 8px; }
-  .g-head, .g-foot { flex: none; overflow: hidden; }
-  .g-right .g-head, .g-right .g-foot { scrollbar-gutter: stable; }
-  .g-body { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-gutter: stable; }
   .grid-tbl { border-collapse: separate; border-spacing: 0; font-size: 12px; width: 100%; table-layout: fixed; }
   .grid-tbl th, .grid-tbl td { border-right: 1px solid #E4DEF2; border-bottom: 1px solid #E4DEF2; padding: 0 3px; height: var(--rh); white-space: nowrap; overflow: hidden; text-overflow: clip; text-align: right; background: #FFFFFF; }
   .grid-tbl thead th { background: #F3F0FA; font-weight: 800; text-align: center; color: var(--ink); height: 28px; }
@@ -1021,7 +1036,12 @@
   .tt-row .tt-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .tt-row .tt-edit { flex: none; height: 34px; padding: 0 12px; }
   .tt-row .switch { flex: none; }
-  .drag-h { flex: none; width: 22px; align-self: stretch; display: flex; align-items: center; justify-content: center; color: var(--line-2); cursor: grab; touch-action: none; }
+  .drag-h { flex: none; width: 22px; align-self: stretch; display: flex; align-items: center; justify-content: center; color: var(--line-2); cursor: grab; touch-action: none; position: relative; }
+  /* 指でつかみやすいように、押せる範囲だけ広げる */
+  @media (pointer: coarse) {
+    .drag-h { z-index: 2; cursor: pointer; }
+    .drag-h::before { content: ''; position: absolute; inset: -24px -14px; }
+  }
   .drag-h svg { pointer-events: none; }
   .tt-row.dragging { border-color: var(--felt); box-shadow: 0 14px 30px rgba(107, 63, 224, 0.3); position: relative; z-index: 5; background: #FFFFFF; cursor: grabbing; }
   .tt-row.dragging .drag-h { cursor: grabbing; color: var(--felt); }
@@ -1322,7 +1342,7 @@
   }
   .toast.error { background: #D92D3A; box-shadow: 0 10px 26px rgba(217, 45, 58, 0.35); }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
-  .rotate-hint { display: none; position: fixed; left: 0; right: 0; top: max(16px, env(safe-area-inset-top)); text-align: center; color: var(--soft); font-size: 14px; font-weight: 700; pointer-events: none; }
+  .rotate-hint { display: none; position: fixed; left: 0; right: 0; top: max(16px, env(safe-area-inset-top)); text-align: center; color: var(--soft); font-size: max(14px, 3.6vw); font-weight: 700; pointer-events: none; }
   @media (orientation: portrait) { .rotate-hint { display: block; } }
 </style>
 </head>
@@ -1471,7 +1491,7 @@
   // どの端末でも 1180×820 の画面をそのまま縮小・拡大して収める（UIは崩さない）
   const stageEl = document.getElementById('stage');
   const W = 1180, H = 820;
-  let lastW = 0, lastH = 0, stageScaleNow = 1;
+  let lastW = 0, lastH = 0;
   function viewSize() {
     const vv = window.visualViewport;
     return { w: Math.round(vv ? vv.width : window.innerWidth), h: Math.round(vv ? vv.height : window.innerHeight) };
@@ -1483,10 +1503,14 @@
     const typing = document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
     if (typing && w === lastW && h < lastH) return;
     lastW = w; lastH = h;
+    // スマホ・タブレットは、ページの幅を合わせるだけ（中身は等倍のまま）
+    const ar = window.fitPage();
+    if (ar && Math.abs(document.documentElement.clientWidth - window.fitPageW) < 4) { stageEl.style.transform = 'none'; return; }
     const scale = Math.min(w / W, h / H);
+    // ほかのページの中に表示されているときの指の操作：スクロールが端末の動きのままになる zoom で縮める
+    if (scale < 1 && matchMedia('(pointer: coarse)').matches && CSS.supports('zoom', '0.5')) { stageEl.style.transform = 'none'; stageEl.style.zoom = scale; return; }
+    stageEl.style.zoom = '';
     stageEl.style.transform = `scale(${scale})`;
-    stageScaleNow = scale;
-    document.documentElement.classList.toggle('sw', scale < 0.8 && matchMedia('(pointer: coarse)').matches);
   }
   fitStage();
   window.addEventListener('resize', fitStage);
@@ -1494,89 +1518,8 @@
   if (window.visualViewport) window.visualViewport.addEventListener('resize', fitStage);
   if (typeof ResizeObserver !== 'undefined') new ResizeObserver(fitStage).observe(document.documentElement);
   document.addEventListener('focusout', () => setTimeout(fitStage, 100));
-  // iPad / タブレットでのピンチ・ダブルタップ拡大を止める
+  // iPad / タブレットでのピンチ拡大を止める
   document.addEventListener('gesturestart', (e) => e.preventDefault());
-  let lastTouch = 0;
-  document.addEventListener('touchend', (e) => {
-    if (document.documentElement.classList.contains('sw')) return; // スマホは拡大しない設定なので、続けて押しても受け付ける
-    const now = Date.now();
-    if (now - lastTouch < 300 && !e.target.closest('input, textarea, select')) e.preventDefault();
-    lastTouch = now;
-  }, { passive: false });
-
-  /* =====================================================================
-     スマホのスワイプ：画面を縮めて表示しているので、指が動いた分だけ中身を動かし、
-     離したあとは勢いのまま滑らせて、少しずつ止める
-     ===================================================================== */
-  {
-    const SLOP = 6, TAU = 500; // 動き始めるまでの遊び（px）、止まるまでのゆるやかさ（ms）
-    const OWN = '.brush, .h-bar, .drag-h'; // 自分で指を受け取る部品
-    let t = null, raf = 0, glideOn = false, noClick = 0;
-    const active = () => document.documentElement.classList.contains('sw');
-    const scroller = (el, ax) => {
-      for (let e = el; e && e !== document.body; e = e.parentElement) {
-        const max = ax === 'y' ? e.scrollHeight - e.clientHeight : e.scrollWidth - e.clientWidth;
-        if (max > 1 && /auto|scroll/.test(getComputedStyle(e)[ax === 'y' ? 'overflowY' : 'overflowX'])) return { el: e, max };
-      }
-      return null;
-    };
-    const put = (o, v) => {
-      const k = o.ax === 'y' ? 'scrollTop' : 'scrollLeft';
-      o.pos = Math.max(0, Math.min(o.max, v));
-      o.el[k] = o.pos;
-      o.el.dispatchEvent(new Event('scroll')); // 見出しや日付の列も、同じコマで動かす
-    };
-    const stop = () => { cancelAnimationFrame(raf); raf = 0; glideOn = false; };
-    document.addEventListener('touchstart', (e) => {
-      if (!active()) return;
-      const moving = glideOn;
-      stop();
-      if (moving) noClick = Infinity; else noClick = 0; // 滑っている途中のタッチは、止めるだけ
-      const p = e.touches[0];
-      t = e.touches.length === 1 && e.target.closest && !e.target.closest(OWN) ? { from: e.target, x: p.clientX, y: p.clientY, o: null, log: [] } : null;
-    }, { passive: true });
-    document.addEventListener('touchmove', (e) => {
-      if (!t) return;
-      const p = e.touches[0], dx = p.clientX - t.x, dy = p.clientY - t.y;
-      if (!t.o) {
-        if (Math.max(Math.abs(dx), Math.abs(dy)) < SLOP) return;
-        const ax = Math.abs(dy) >= Math.abs(dx) ? 'y' : 'x', s = scroller(t.from, ax);
-        noClick = Infinity;
-        if (!s) { t = null; return; }
-        t.o = { ...s, ax, pos: ax === 'y' ? s.el.scrollTop : s.el.scrollLeft };
-        t.start = t.o.pos; t.c0 = ax === 'y' ? t.y + Math.sign(dy) * SLOP : t.x + Math.sign(dx) * SLOP;
-      }
-      if (e.cancelable) e.preventDefault();
-      const c = t.o.ax === 'y' ? p.clientY : p.clientX;
-      t.log.push([e.timeStamp, c]);
-      while (t.log.length > 2 && e.timeStamp - t.log[0][0] > 90) t.log.shift();
-      t.want = t.start - (c - t.c0) / stageScaleNow;
-      if (!raf) { const me = t; raf = requestAnimationFrame(() => { raf = 0; put(me.o, me.want); }); }
-    }, { passive: false });
-    const end = (e) => {
-      if (noClick) noClick = performance.now() + 350;
-      if (!t || !t.o) { t = null; return; }
-      const { o, log, want } = t; t = null;
-      cancelAnimationFrame(raf); raf = 0; put(o, want);
-      const a = log[0], b = log[log.length - 1], ms = b[0] - a[0];
-      if (e.type === 'touchcancel' || ms < 8 || e.timeStamp - b[0] > 80) return; // 止めてから離したら滑らせない
-      let v = -(b[1] - a[1]) / ms / stageScaleNow, last = performance.now();
-      if (Math.abs(v) * stageScaleNow < 0.05) return;
-      glideOn = true;
-      const step = (now) => {
-        const dt = Math.max(0, Math.min(50, now - last)); last = now;
-        const k = Math.exp(-dt / TAU);
-        put(o, o.pos + v * TAU * (1 - k)); v *= k;
-        if (Math.abs(v) * stageScaleNow < 0.02 || o.pos <= 0 || o.pos >= o.max || !o.el.isConnected) { stop(); return; }
-        raf = requestAnimationFrame(step);
-      };
-      raf = requestAnimationFrame(step);
-    };
-    document.addEventListener('touchend', end, { passive: true });
-    document.addEventListener('touchcancel', end, { passive: true });
-    // スワイプのあとに、下のボタンが押されないようにする
-    document.addEventListener('click', (e) => { if (e.isTrusted && noClick && performance.now() < noClick) { e.preventDefault(); e.stopPropagation(); } noClick = 0; }, true);
-  }
 
   /* =====================================================================
      設定値・共通関数
@@ -4100,39 +4043,34 @@
             ${unitSeg}
           </span>
         </div>
-        <div class="grid-wrap ${big ? 'big' : ''}" id="gridWrap" style="--tpx:${tblPx}px;--tw:${big ? `${tblW - firstW}px` : '100%'};--rh:${Math.round(ROW_H * k)}px;">
-          <div class="g-left" style="width:${firstW}px;">
-            <div class="g-head"><table class="grid-tbl"><thead><tr><th class="g-first" id="gridHeadL">${UNIT_LBL[unit]}</th></tr></thead></table></div>
-            <div class="g-body gl" id="gridBodyL"><table class="grid-tbl" id="gridTblL"><tbody>
-              ${rows.map((r) => `<tr class="${r.count || r.sales ? '' : 'zero'}"><td class="g-first ${r.cls}">${r.label}</td></tr>`).join('')}
-            </tbody></table></div>
-            <div class="g-foot"><table class="grid-tbl"><tbody><tr><td class="g-first">合計</td></tr></tbody></table></div>
-            <div class="h-bar blank"></div>
-          </div>
-          <div class="g-right">
-            <div class="g-head" id="gridHeadR"><table class="grid-tbl">${colgroupR}
+        <div class="grid-wrap ${big ? 'big' : ''}" id="gridWrap" style="--tpx:${tblPx}px;--fw:${firstW}px;--tw:${big ? `${tblW - firstW}px` : '0px'};--vw:0px;--rh:${Math.round(ROW_H * k)}px;">
+          <div class="g-scroll" id="gridBody"><div class="g-in">
+            <div class="g-row g-head"><div class="g-left"><table class="grid-tbl"><thead><tr><th class="g-first" id="gridHeadL">${UNIT_LBL[unit]}</th></tr></thead></table></div><div class="g-right" id="gridHeadR"><table class="grid-tbl">${colgroupR}
               <thead>
                 <tr>${GROUPS.map(([g, cs], gi) => `<th colspan="${cs.length}" class="${g ? 'gg' : 'gn'} ${gi > 0 ? 'gsep' : ''}" ${g ? '' : 'rowspan="2"'}><div class="hc"><span class="fx">${g || esc(cs[0].l)}</span>${g ? '' : cs[0].key === 'count' ? '<span class="h-unit fx">（回）</span>' : cs[0].key === 'sales' ? '<span class="h-unit fx">（円）</span>' : ''}</div></th>`).join('')}</tr>
                 <tr>${GROUPS.filter(([g]) => g).flatMap(([, cs]) => cs.map((c, ci) => `<th class="${c.cls || ''} ${ci === 0 ? 'gsep' : ''}"><div class="hc"><span class="fx"${squeeze(c.l, c.w - 6, HEAD_FONT_F())}>${esc(c.l)}</span></div></th>`)).join('')}</tr>
               </thead>
-            </table></div>
-            <div class="g-body" id="gridBody"><table class="grid-tbl" id="gridTbl">${colgroupR}
+            </table></div></div>
+            <div class="g-row g-body"><div class="g-left"><table class="grid-tbl" id="gridTblL"><tbody>
+              ${rows.map((r) => `<tr class="${r.count || r.sales ? '' : 'zero'}"><td class="g-first ${r.cls}">${r.label}</td></tr>`).join('')}
+            </tbody></table></div><div class="g-right"><table class="grid-tbl" id="gridTbl">${colgroupR}
               <tbody>
                 ${rows.map((r) => `<tr class="${r.count || r.sales ? '' : 'zero'}">${COLS.map((c) => td(r, c)).join('')}</tr>`).join('')}
               </tbody>
-            </table></div>
-            <div class="g-foot"><table class="grid-tbl">${colgroupR}
+            </table></div></div>
+            <div class="g-row g-foot"><div class="g-left"><table class="grid-tbl"><tbody><tr><td class="g-first">合計</td></tr></tbody></table></div><div class="g-right"><table class="grid-tbl">${colgroupR}
               <tbody><tr>${COLS.map((c) => `<td class="en ${c.cls || ''} ${c.sep ? 'gsep' : ''} ${c.key === 'gap' && T.gap ? 'ng' : ''}" title="${fmt(T[c.key])}"><span class="fx"${squeeze(fmt(T[c.key]), c.w - 6, NUM_FONT(true))}>${fmt(T[c.key])}</span></td>`).join('')}</tr></tbody>
-            </table></div>
-            <div class="h-bar" id="gridHBar"><div class="h-thumb" id="gridHThumb"></div></div>
-          </div>
+            </table></div></div>
+          </div></div>
+          <div class="h-row"><div class="h-bar blank"></div><div class="h-bar" id="gridHBar"><div class="h-thumb" id="gridHThumb"></div></div></div>
         </div>
       </div>`;
     document.getElementById('closeContent').innerHTML = body;
     enhanceSelects();
     const q = (sel) => document.querySelectorAll(sel);
     // 行の高さ：1画面に入る高さ（18〜30px）の1.5倍
-    const gb = document.getElementById('gridBody'), gt = document.getElementById('gridTbl');
+    const gb = document.getElementById('gridBody');
+    if (gb) document.getElementById('gridWrap').style.setProperty('--vw', `${gb.clientWidth - firstW}px`); // 列が少ないときは、右の端まで広げる
     // 仕上げ：実際の表示の幅を測って、まだはみ出している数字だけさらに横を詰める（読むだけ→まとめて書く）
     requestAnimationFrame(() => {
       const wrapEl = document.getElementById('gridWrap');
@@ -4180,17 +4118,11 @@
       if (rs) rs.addEventListener('click', () => { const top = keep(); setAdj(null); closeModal(); rerender(top); toast('記録の数字に戻しました'); });
       inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) document.getElementById('mYes').click(); });
     }));
-    // 左の日付の列は別の表：見出しの高さをそろえ、縦のスクロールを右と合わせる
+    // 左の日付の列は別の表：見出しの高さをそろえる
     {
       const hl = document.getElementById('gridHeadL'), hr = document.getElementById('gridHeadR');
-      const bl = document.getElementById('gridBodyL'), br = document.getElementById('gridBody');
       if (hl && hr) hl.style.height = `${hr.querySelector("thead").offsetHeight}px`;
-      if (bl && br) {
-        br.addEventListener('scroll', () => { if (bl.scrollTop !== br.scrollTop) bl.scrollTop = br.scrollTop; }, { passive: true });
-        bl.addEventListener('scroll', () => { if (br.scrollTop !== bl.scrollTop) br.scrollTop = bl.scrollTop; }, { passive: true });
-      }
     }
-    // 文字を大きくしたとき：横にスクロールしたら見出しと合計も一緒に動かす（日付の列は左に残る）
     const gbs = document.getElementById('gridBody');
     // ホイールで動く量を文字の大きさに合わせる（拡大しても、1回で動く行の数は同じ）
     if (gbs) {
@@ -4204,16 +4136,13 @@
         gbs.scrollLeft += dx * unit * k;
       };
       gbs.addEventListener('wheel', onWheel, { passive: false });
-      const gl = document.getElementById('gridBodyL');
-      if (gl) gl.addEventListener('wheel', onWheel, { passive: false });
     }
     if (gbs) {
-      const hd = document.querySelector('#gridWrap .g-right .g-head'), ft = document.querySelector('#gridWrap .g-right .g-foot');
       // 下の横長のバー（自前で作る。どの端末でも見える）
       const hb = document.getElementById('gridHBar'), th = document.getElementById('gridHThumb');
       const geo = () => { const max = Math.max(0, gbs.scrollWidth - gbs.clientWidth); const track = hb.clientWidth; const tw = max ? Math.max(40, Math.round(track * (gbs.clientWidth / Math.max(1, gbs.scrollWidth)))) : track; return { max, track, tw }; };
       const place = () => { const { max, track, tw } = geo(); th.style.width = `${tw}px`; th.style.transform = `translateX(${max ? Math.round(((track - tw) * gbs.scrollLeft) / max) : 0}px)`; hb.classList.toggle('still', max === 0); };
-      gbs.addEventListener('scroll', () => { const x = gbs.scrollLeft; hd.scrollLeft = x; ft.scrollLeft = x; place(); }, { passive: true });
+      gbs.addEventListener('scroll', place, { passive: true });
       requestAnimationFrame(place);
       const stageScale = () => { const st = document.getElementById('stage'); return st ? (st.getBoundingClientRect().width / 1180) || 1 : 1; };
       let drag = null;
@@ -4236,10 +4165,11 @@
     // 拡大・縮小：いま真ん中に見えている日を、真ん中に残したまま大きさを変える
     const zoom = (d) => {
       const rowH = (el) => { const tr = el && el.querySelector('tbody tr'); return tr ? tr.getBoundingClientRect().height : 0; };
+      const seen = (el) => el.clientHeight - el.querySelector('.g-head').offsetHeight - el.querySelector('.g-foot').offsetHeight; // 見出しと合計を除いた、日付が見える高さ
       let rowAt = 0, fx = 0;
       if (gb) {
         const h = rowH(gb) || 1;
-        rowAt = (gb.scrollTop + gb.clientHeight / 2) / h;
+        rowAt = (gb.scrollTop + seen(gb) / 2) / h;
         const mx = gb.scrollWidth - gb.clientWidth;
         fx = mx > 0 ? (gb.scrollLeft + gb.clientWidth / 2) / gb.scrollWidth : 0;
       }
@@ -4247,7 +4177,7 @@
       saveAll(); renderClose();
       const nb = document.getElementById('gridBody');
       if (nb) {
-        nb.scrollTop = Math.max(0, rowAt * (rowH(nb) || 1) - nb.clientHeight / 2);
+        nb.scrollTop = Math.max(0, rowAt * (rowH(nb) || 1) - seen(nb) / 2);
         if (fx) nb.scrollLeft = Math.max(0, fx * nb.scrollWidth - nb.clientWidth / 2);
       }
     };
@@ -4926,7 +4856,7 @@
       const vals = [...tr.children].map((td) => num(td.textContent));
       rows.push([...dayCells(left[i] ? left[i].textContent.trim() : ''), ...vals.map((v) => (v === 0 ? '' : v))]);
     });
-    const foot = document.querySelector('#gridWrap .g-right .g-foot tr');
+    const foot = document.querySelector('#gridWrap .g-foot .g-right tr');
     if (foot) rows.push(['合計', '', ...[...foot.children].map((td) => num(td.textContent))]);
     downloadFile(`パルプンテ_売上_${from.replace(/-/g, '')}-${to.replace(/-/g, '')}.csv`, toCsv(rows), 'text/csv', '売上を書き出しました');
   }
