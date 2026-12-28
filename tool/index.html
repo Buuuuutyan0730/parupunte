@@ -1101,6 +1101,18 @@
   .st-row span { font-size: 12px; color: var(--muted); font-weight: 700; }
   .st-lbl { width: 84px; flex: none; font-size: 13px; font-weight: 800; }
   .st-area { flex: 1; min-width: 0; height: 84px; padding: 8px 10px; border: 2px solid var(--line-2); border-radius: 10px; font: inherit; font-size: 13px; line-height: 1.6; resize: none; outline: none; }
+  .st-thumb { flex: none; width: 84px; height: 56px; border-radius: 8px; object-fit: cover; background: #EDE8F7; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: var(--muted); }
+  .st-badge { flex: none; width: 74px; padding: 5px 0; border-radius: 8px; text-align: center; font-size: 13px; font-weight: 800; background: var(--done-bg); color: var(--muted); }
+  .st-badge.on { background: #DDF3E6; color: #17663F; }
+  .st-badge.draft { background: #FFF1CC; color: #6B4A00; }
+  .st-photos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: max-content; gap: 12px !important; }
+  .st-photo { display: flex; flex-direction: column; border: 2px solid var(--line); border-radius: 12px; background: #FFFFFF; overflow: hidden; }
+  .st-photo > img, .st-photo > video { display: block; width: 100%; height: 138px; object-fit: cover; background: #EDE8F7; }
+  .st-photo > div { padding: 9px 12px 0; }
+  .st-photo b { display: block; font-size: 14px; }
+  .st-photo span { display: block; font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .st-photo > div.st-btns { display: flex; gap: 8px; padding-bottom: 12px; }
+  .st-btns .btn-outline { flex: 1; height: 38px; padding: 0 4px; font-size: 13px; }
   .set-row .seg-btn { flex: 1; height: 38px; font-size: 13px; padding: 0 4px; }
 
   /* モーダル（#stage 内） */
@@ -4575,15 +4587,24 @@
     const lbl = (txt) => `<span style="width:150px;flex:none;font-size:13px;font-weight:800;">${txt}</span>`;
     const num = (id, v) => `<input type="text" inputmode="numeric" data-num maxlength="7" class="set-num" id="${id}" value="${v}"><span>円</span>`;
     openModal({
+      wide: true,
       title: index >= 0 ? 'トーナメントを変更' : 'トーナメントを追加',
       body: `
         <div class="set-row">${lbl('名前')}<input type="text" class="set-txt" id="teName" maxlength="16" value="${esc(t.name)}"></div>
         <div class="set-row">${lbl('参加費')}${num('tePrice', t.price)}</div>
         <div class="set-row">${lbl('リエントリー')}${num('teRe', t.reentry)}</div>
         <div class="set-row">${lbl('アドオン')}${num('teAo', t.addon)}</div>
+        <div class="set-h" style="margin-top:10px;"><span>サイトに出す内容</span></div>
+        <div class="set-row">${lbl('サイトに表示する')}<button type="button" class="switch" role="switch" aria-checked="true" id="teSite" aria-label="サイトに表示する"></button></div>
+        <div class="set-row">${lbl('画像')}<div id="teImg" style="display:flex;align-items:center;gap:8px;">${imgField(t.id === 't-free' ? '../img/today-freeroll.webp' : '')}</div></div>
+        <div class="set-row" style="align-items:flex-start;">${lbl('説明')}<textarea class="st-area" id="teDesc" aria-label="説明" maxlength="100" style="height:64px;"></textarea></div>
+        <div class="set-row">${lbl('持ち点')}<input type="text" inputmode="numeric" data-num maxlength="7" class="set-num" id="teStack" aria-label="持ち点"><span>点</span></div>
+        <div class="set-row">${lbl('プライズ')}<input type="text" class="set-txt" id="tePrize" aria-label="プライズ" maxlength="30"></div>
       `,
       foot: `<button type="button" class="btn-outline" id="mNo">キャンセル</button><button type="button" class="btn-felt" id="mYes">${index >= 0 ? '保存' : '追加'}</button>`,
     });
+    bindImgField(document.getElementById('teImg'), () => {});
+    document.getElementById('teSite').addEventListener('click', (e) => e.currentTarget.setAttribute('aria-checked', String(e.currentTarget.getAttribute('aria-checked') !== 'true')));
     document.getElementById('mNo').addEventListener('click', closeModal);
     document.getElementById('mYes').addEventListener('click', () => {
       const name = document.getElementById('teName').value.trim();
@@ -4671,8 +4692,125 @@
   const stMock = () => toast('見本のため、保存はされません');
   let stSel = bizDateOf(), stYm = stSel.slice(0, 7);
 
+  let stTab = 'plan';
+  const stTabs = () => [['plan', '予定'], ['news', 'お知らせ'], ['photo', '写真']].map(([k, l]) => `<button type="button" class="seg-btn ${stTab === k ? 'active' : ''}" aria-pressed="${stTab === k}" data-st="${k}">${l}</button>`).join('');
+  const ST_OPEN = '<button type="button" class="btn-outline" id="stOpen" style="height:42px;padding:0 18px;margin-bottom:12px;">サイトで確認</button>';
+  const bindSiteHead = (el) => {
+    el.querySelectorAll('[data-st]').forEach((b) => b.addEventListener('click', () => { stTab = b.dataset.st; renderSite(); }));
+    el.querySelector('#stOpen').addEventListener('click', () => window.open(stTab === 'plan' ? '../#schedule' : '../', '_blank', 'noopener'));
+  };
+  // 画像を選ぶ（見本では、この画面の中だけで差しかわる）
+  const pickFile = (accept, onPick) => {
+    const i = document.createElement('input');
+    i.type = 'file'; i.accept = accept;
+    i.addEventListener('change', () => { if (i.files[0]) onPick(URL.createObjectURL(i.files[0]), i.files[0]); });
+    i.click();
+  };
+  const imgField = (src) => `${src ? `<img class="st-thumb" src="${src}" alt="選んでいる画像">` : '<span class="st-thumb">画像なし</span>'}<button type="button" class="btn-outline" data-ipick style="height:38px;padding:0 14px;">画像を選ぶ</button>${src ? '<button type="button" class="btn-outline" data-idel style="height:38px;padding:0 14px;">画像を外す</button>' : ''}`;
+  const bindImgField = (box, set) => {
+    box.querySelector('[data-ipick]').addEventListener('click', () => pickFile('image/*', (u) => { box.innerHTML = imgField(u); bindImgField(box, set); set(u); }));
+    const d = box.querySelector('[data-idel]');
+    if (d) d.addEventListener('click', () => { box.innerHTML = imgField(''); bindImgField(box, set); set(''); });
+  };
+
+  /* お知らせ（見本） */
+  const ST_NEWS = [
+    { title: '年末ジャンボトーナメントを開催します', body: '12月30日（水）は定休日ですが、特別に営業します。', img: '../img/game-rental.webp', from: '2026-12-28', to: '2026-12-30', draft: false },
+    { title: '土曜日はアルコール飲み放題', body: '90分1,000円です。', img: '', from: '2026-12-01', to: '', draft: false },
+    { title: '（下書きの見本）1月のトーナメント', body: '', img: '', from: '2027-01-01', to: '', draft: true },
+    { title: 'タッグトーナメントを開催します', body: '2人1組で参加するトーナメントです。', img: '../img/today-freeroll.webp', from: '2026-12-20', to: '2026-12-26', draft: false },
+  ];
+  const newsState = (n) => { const t = bizDateOf(); return n.draft ? ['draft', '下書き'] : n.to && n.to < t ? ['', '終了'] : n.from > t ? ['draft', '公開前'] : ['on', '公開中']; };
+  function renderSiteNews(el) {
+    el.innerHTML = `
+      <div class="st-head"><div class="set-tabs">${stTabs()}</div>${ST_OPEN}</div>
+      <div class="panel set-panel">
+        <div class="set-h"><span>お知らせ</span></div>
+        <div class="set-list scroll-box">${ST_NEWS.map((n, i) => { const [c, l] = newsState(n); return `
+          <div class="tt-row">
+            ${n.img ? `<img class="st-thumb" src="${n.img}" alt="">` : '<span class="st-thumb">画像なし</span>'}
+            <div class="tt-main" data-ne="${i}"><div class="tt-name">${esc(n.title)}</div><div class="tt-sub">${fmtJpDate(n.from)}から${n.to ? `${fmtJpDate(n.to)}まで` : ''}</div></div>
+            <span class="st-badge ${c}">${l}</span>
+            <button type="button" class="del-x" data-nd="${i}" aria-label="このお知らせを削除">×</button>
+          </div>`; }).join('')}</div>
+        <button type="button" class="btn-dashed" id="nAdd" style="align-self:flex-start;flex:none;">＋ お知らせを追加</button>
+      </div>`;
+    bindSiteHead(el);
+    el.querySelectorAll('[data-ne]').forEach((b) => b.addEventListener('click', () => openNewsModal(ST_NEWS[+b.dataset.ne])));
+    el.querySelectorAll('[data-nd]').forEach((b) => b.addEventListener('click', () => confirmDelete(ST_NEWS[+b.dataset.nd].title, '', stMock)));
+    el.querySelector('#nAdd').addEventListener('click', () => openNewsModal(null));
+  }
+  function openNewsModal(src) {
+    const n = src ? { ...src } : { title: '', body: '', img: '', from: bizDateOf(), to: '' };
+    const lbl = (t) => `<span class="st-lbl" style="width:100px;">${t}</span>`;
+    openModal({
+      title: src ? 'お知らせを変更' : 'お知らせを追加',
+      wide: true,
+      body: `
+        <div class="set-row">${lbl('題名')}<input type="text" class="set-txt" id="nTitle" aria-label="題名" maxlength="30" value="${esc(n.title)}"></div>
+        <div class="set-row" style="align-items:flex-start;">${lbl('本文')}<textarea class="st-area" id="nBody" aria-label="本文" maxlength="400" style="height:130px;">${esc(n.body)}</textarea></div>
+        <div class="set-row">${lbl('画像')}<div id="nImg" style="display:flex;align-items:center;gap:8px;">${imgField(n.img)}</div></div>
+        <div class="set-row">${lbl('公開する日')}<button type="button" class="btn-outline" id="nFrom" style="height:38px;padding:0 16px;">${fmtJpDate(n.from)}</button></div>
+        <div class="set-row">${lbl('終了する日')}<button type="button" class="seg-btn" id="nTo0">なし</button><button type="button" class="seg-btn" id="nTo1"></button></div>
+        <div class="err" id="nErr" role="alert"></div>`,
+      foot: '<button type="button" class="btn-outline" id="mNo">キャンセル</button><button type="button" class="btn-outline" id="mDraft" style="width:136px;">下書きに保存</button><button type="button" class="btn-felt" id="mYes">公開する</button>',
+    });
+    const $ = (id) => document.getElementById(id);
+    const to = () => { $('nTo0').classList.toggle('active', !n.to); $('nTo1').classList.toggle('active', !!n.to); $('nTo1').textContent = n.to ? fmtJpDate(n.to) : '日付を選ぶ'; };
+    to();
+    bindImgField($('nImg'), (u) => { n.img = u; });
+    $('nFrom').addEventListener('click', () => openCalendar($('nFrom'), n.from, {}, (d) => { n.from = d; $('nFrom').textContent = fmtJpDate(d); if (n.to && n.to < d) { n.to = ''; to(); } }));
+    $('nTo0').addEventListener('click', () => { n.to = ''; to(); });
+    $('nTo1').addEventListener('click', () => openCalendar($('nTo1'), n.to || n.from, { min: n.from }, (d) => { n.to = d; to(); }));
+    $('mNo').addEventListener('click', closeModal);
+    const save = () => { if (!$('nTitle').value.trim()) { $('nErr').textContent = '題名を入れてください'; $('nTitle').focus(); return; } closeModal(); stMock(); };
+    $('mDraft').addEventListener('click', save);
+    $('mYes').addEventListener('click', save);
+  }
+
+  /* 写真（見本） */
+  const ST_PHOTOS = [
+    { name: 'トップの動画（スマホ）', src: '../img/hero-sp.webp', where: 'トップ', video: true },
+    { name: 'トップの動画（PC）', src: '../img/hero-pc.webp', where: 'トップ', video: true },
+    { name: 'カードを配る手元', src: '../img/hand.webp', where: 'トップ、初心者講習、はじめての方へ、パルプンテについて' },
+    { name: 'ポーカー卓', src: '../img/game-rental.webp', where: 'トップ、初心者講習、貸卓、パルプンテについて' },
+    { name: '店の看板', src: '../img/sign.webp', where: 'トップ、はじめての方へ、パルプンテについて、場所・営業時間' },
+    { name: 'ビルの入口', src: '../img/access.webp', where: 'トップ、はじめての方へ、場所・営業時間' },
+  ];
+  function renderSitePhotos(el) {
+    el.innerHTML = `
+      <div class="st-head"><div class="set-tabs">${stTabs()}</div>${ST_OPEN}</div>
+      <div class="panel set-panel">
+        <div class="set-h"><span>写真</span></div>
+        <div class="set-list scroll-box st-photos">${ST_PHOTOS.map((x, i) => { const w = x.video ? '動画' : '写真'; return `
+          <div class="st-photo">
+            ${x.now && x.video ? `<video src="${x.now}" muted playsinline autoplay loop></video>` : `<img src="${x.now || x.src}" alt="${x.name}">`}
+            <div><b>${x.name}</b><span title="${x.where}">使う場所：${x.where}</span></div>
+            <div class="st-btns"><button type="button" class="btn-outline" data-pc="${i}">${w}を変更</button><button type="button" class="btn-outline" data-pr="${i}" ${x.now ? '' : 'disabled'}>元の${w}に戻す</button></div>
+          </div>`; }).join('')}</div>
+      </div>`;
+    bindSiteHead(el);
+    el.querySelectorAll('[data-pc]').forEach((b) => b.addEventListener('click', () => { const x = ST_PHOTOS[+b.dataset.pc]; pickFile(x.video ? 'video/mp4' : 'image/*', (u) => { x.now = u; renderSite(); stMock(); }); }));
+    el.querySelectorAll('[data-pr]').forEach((b) => b.addEventListener('click', () => { ST_PHOTOS[+b.dataset.pr].now = ''; renderSite(); stMock(); }));
+  }
+
+  // 毎週の予定：この日だけか、毎週分の全部か
+  function askWeekly(del) {
+    const w = del ? '削除する' : '変える';
+    openModal({
+      title: '毎週の予定です',
+      wide: true,
+      body: `<div style="font-size:15px;">${del ? 'どの予定を削除しますか？' : 'どの予定を変えますか？'}</div>`,
+      foot: `<button type="button" class="btn-outline" id="mNo">キャンセル</button><button type="button" class="btn-outline" id="mOne" style="flex:1;width:auto;">この日だけ${w}</button><button type="button" class="${del ? 'btn-danger' : 'btn-felt'}" id="mYes">毎週分を全部${w}</button>`,
+    });
+    document.getElementById('mNo').addEventListener('click', closeModal);
+    ['mOne', 'mYes'].forEach((id) => document.getElementById(id).addEventListener('click', () => { closeModal(); stMock(); }));
+  }
+
   function renderSite() {
     const el = document.getElementById('siteContent');
+    if (stTab === 'news') { renderSiteNews(el); return; }
+    if (stTab === 'photo') { renderSitePhotos(el); return; }
     const [y, m] = stYm.split('-').map(Number);
     const first = new Date(y, m - 1, 1).getDay(), last = new Date(y, m, 0).getDate(), today = bizDateOf();
     const cells = [...Array(Math.ceil((first + last) / 7) * 7)].map((_, i) => {
@@ -4685,8 +4823,8 @@
     const ev = stEvents(stSel), off = stClosed(stSel);
     el.innerHTML = `
       <div class="st-head">
-        <div class="set-tabs"><button type="button" class="seg-btn active">予定</button><button type="button" class="seg-btn" data-snext>お知らせ</button><button type="button" class="seg-btn" data-snext>写真</button></div>
-        <button type="button" class="btn-outline" id="stOpen" style="height:42px;padding:0 18px;margin-bottom:12px;">サイトで確認</button>
+        <div class="set-tabs">${stTabs()}</div>
+        ${ST_OPEN}
       </div>
       <div class="st-cols">
         <div class="panel set-panel">
@@ -4704,10 +4842,9 @@
     on('[data-sd]', (b) => { stSel = b.dataset.sd; renderSite(); });
     on('[data-sm]', (b) => { const d = new Date(y, m - 1 + +b.dataset.sm, 1); stYm = ymd(d).slice(0, 7); stSel = bizDateOf().startsWith(stYm) ? bizDateOf() : `${stYm}-01`; renderSite(); });
     on('[data-se]', (b) => openSiteEventModal(ST_SAMPLE[+b.dataset.se]));
-    on('[data-snext]', () => toast('この画面は、まだ作っていません'));
     on('#stAdd', () => openSiteEventModal(null));
     on('#stOff,#stOffX', stMock);
-    on('#stOpen', () => window.open('../#schedule', '_blank', 'noopener'));
+    bindSiteHead(el);
   }
 
   function openSiteEventModal(src) {
@@ -4736,8 +4873,8 @@
       modalBody.querySelectorAll('[data-sk]').forEach((b) => b.addEventListener('click', () => { keep(); if (b.dataset.sk !== e.kind) { e.kind = b.dataset.sk; e.name = e.kind === 'ring' ? 'リングゲーム' : ''; } draw(); }));
       modalBody.querySelectorAll('[data-sr]').forEach((b) => b.addEventListener('click', () => { keep(); rep = b.dataset.sr; draw(); }));
       document.getElementById('mNo').addEventListener('click', closeModal);
-      document.getElementById('mYes').addEventListener('click', () => { closeModal(); stMock(); });
-      if (src) document.getElementById('stDel').addEventListener('click', () => confirmDelete(e.name, '', stMock));
+      document.getElementById('mYes').addEventListener('click', () => { if (src && src.wd) askWeekly(false); else { closeModal(); stMock(); } });
+      if (src) document.getElementById('stDel').addEventListener('click', () => { if (src.wd) askWeekly(true); else confirmDelete(e.name, '', stMock); });
     };
     draw();
   }
