@@ -145,7 +145,7 @@
   .nav-ico { flex: none; opacity: 0.9; width: 25px; height: 25px; }
   .nav-btn {
     width: 100%;
-    height: 80px;
+    height: 71px;
     border: 0;
     flex: none;
     white-space: nowrap;
@@ -1081,6 +1081,28 @@
     outline: none;
   }
 
+  /* サイト：予定（左に月のカレンダー、右に選んだ日） */
+  .st-head { display: flex; align-items: center; justify-content: space-between; }
+  .st-cols { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 12px; }
+  .st-month { display: flex; align-items: center; justify-content: space-between; flex: none; padding-bottom: 8px; border-bottom: var(--ul-2); font-size: 17px; font-weight: 900; }
+  .st-cal { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); border-top: var(--ul-3); border-left: var(--ul-3); }
+  .st-day { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 4px; border: 0; border-right: var(--ul-3); border-bottom: var(--ul-3); background: #FFFFFF; color: var(--ink); text-align: left; font-size: 12px; line-height: 17px; overflow: hidden; }
+  .st-day > b { font-size: 14px; padding-left: 2px; }
+  .st-day.sun > b { color: #D83A52; }
+  .st-day.sat > b { color: #3B6FD8; }
+  .st-day.off { background: #F0EDF5; color: var(--muted); }
+  .st-day.today > b { align-self: flex-start; padding: 0 6px; border-radius: 6px; background: var(--ink); color: #FFFFFF; }
+  .st-day.sel { box-shadow: inset 0 0 0 3px var(--felt); }
+  .st-ev { padding-left: 5px; border-left: 4px solid var(--c); white-space: nowrap; overflow: hidden; font-weight: 700; }
+  .st-list { flex: 1; min-height: 0; }
+  .st-row { width: 100%; padding: 10px 12px; border: 2px solid var(--line); border-left: 6px solid var(--c); border-radius: 12px; background: #FFFFFF; color: var(--ink); text-align: left; }
+  .st-row:hover { border-color: var(--felt); border-left-color: var(--c); }
+  .st-row b { display: block; font-size: 15px; overflow-wrap: anywhere; }
+  .st-row span { font-size: 12px; color: var(--muted); font-weight: 700; }
+  .st-lbl { width: 84px; flex: none; font-size: 13px; font-weight: 800; }
+  .st-area { flex: 1; min-width: 0; height: 84px; padding: 8px 10px; border: 2px solid var(--line-2); border-radius: 10px; font: inherit; font-size: 13px; line-height: 1.6; resize: none; outline: none; }
+  .set-row .seg-btn { flex: 1; height: 38px; font-size: 13px; padding: 0 4px; }
+
   /* モーダル（#stage 内） */
   .modal-backdrop.confirm-layer { z-index: 55; }
   .modal-backdrop {
@@ -1362,6 +1384,7 @@
       <button type="button" class="nav-btn" data-view="products"><svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3.4 13.4A2 2 0 0 1 3 12.2V5a2 2 0 0 1 2-2h7.2a2 2 0 0 1 1.4.6l7 7a2 2 0 0 1 0 2.8z"/><circle cx="7.8" cy="7.8" r="1.4"/></svg>商品</button>
       <button type="button" class="nav-btn" data-view="history"><svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>履歴</button>
       <button type="button" class="nav-btn" data-view="close"><svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><rect x="5.5" y="12" width="3" height="6" rx="0.8"/><rect x="10.5" y="8" width="3" height="10" rx="0.8"/><rect x="15.5" y="4.5" width="3" height="13.5" rx="0.8"/></svg>売上</button>
+      <button type="button" class="nav-btn" data-view="site"><svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M3 9.5h18"/><path d="M7 14h6"/></svg>サイト</button>
       <button type="button" class="nav-btn" data-view="settings"><svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>設定</button>
     </nav>
     <div class="biz-card">
@@ -1452,6 +1475,12 @@
         <h1 class="page-title">商品</h1>
       </div>
       <div class="settings-scroll tabbed" id="productsContent"></div>
+    </section>
+    <section id="view-site" class="view">
+      <div class="page-header">
+        <h1 class="page-title">サイト</h1>
+      </div>
+      <div class="settings-scroll tabbed" id="siteContent"></div>
     </section>
     <section id="view-settings" class="view">
       <div class="page-header">
@@ -2421,6 +2450,7 @@
     renderClose();
     if (state.view === 'settings' || state.view === 'products') renderSettings();
     if (state.view === 'checkin') renderCheckin();
+    if (state.view === 'site') renderSite();
   }
 
   /* =====================================================================
@@ -4614,6 +4644,102 @@
       window.addEventListener('pointerup', up);
       window.addEventListener('pointercancel', up);
     }));
+  }
+
+  /* =====================================================================
+     サイト：予定（見た目だけの見本。まだ保存もサイトへの反映もしない）
+     ===================================================================== */
+  const ST_KINDS = [['tour', 'トーナメント', '#E8701E'], ['ring', 'リングゲーム', '#8B6CF6'], ['event', 'イベント', '#C98A00'], ['rent', '貸切', '#2FA66F']];
+  const stKind = (k) => ST_KINDS.find(([x]) => x === k);
+  // wd＝毎週の曜日（0＝日曜）／date＝その日だけ
+  const ST_SAMPLE = [
+    { kind: 'tour', name: 'フリーロール 15K', wd: [1, 2, 4], start: '18:00', end: '20:00', desc: '参加費無料のトーナメントです。' },
+    { kind: 'tour', name: 'フリーロール 15K', wd: [0, 6], start: '15:00', end: '17:00', desc: '参加費無料のトーナメントです。' },
+    { kind: 'tour', name: 'ラ・ジーン 50K', wd: [5], start: '18:00', end: '21:10', desc: '' },
+    { kind: 'rent', name: '1卓貸切', date: '2026-12-26', start: '18:00', end: '20:00', desc: 'ほかの2卓はいつもどおり遊べます。' },
+    { kind: 'tour', name: 'タッグトーナメント', date: '2026-12-26', start: '18:30', end: '21:10', desc: '2人1組で参加するトーナメントです。' },
+    { kind: 'tour', name: 'ビオランテ 80K', wd: [0], start: '18:30', end: '21:10', desc: '' },
+    { kind: 'tour', name: '年末ジャンボ', date: '2026-12-30', start: '', end: '', desc: '' },
+    { kind: 'event', name: 'アルコール飲み放題', wd: [6], start: '', end: '', desc: '90分1,000円' },
+    { kind: 'ring', name: 'リングゲーム', wd: [1, 2, 4, 5], start: '18:00', end: '24:00', desc: '' },
+    { kind: 'ring', name: 'リングゲーム', wd: [0, 6], start: '15:00', end: '24:00', desc: '' },
+  ];
+  const wdOf = (ds) => { const [y, m, d] = ds.split('-').map(Number); return new Date(y, m - 1, d).getDay(); };
+  const stEvents = (ds) => ST_SAMPLE.filter((e) => (e.date ? e.date === ds : e.wd.includes(wdOf(ds))));
+  const stClosed = (ds) => wdOf(ds) === 3 && !stEvents(ds).length;
+  const stTime = (e) => (e.start ? `${e.start}–${e.end}` : '時間は未定');
+  const stMock = () => toast('見本のため、保存はされません');
+  let stSel = bizDateOf(), stYm = stSel.slice(0, 7);
+
+  function renderSite() {
+    const el = document.getElementById('siteContent');
+    const [y, m] = stYm.split('-').map(Number);
+    const first = new Date(y, m - 1, 1).getDay(), last = new Date(y, m, 0).getDate(), today = bizDateOf();
+    const cells = [...Array(Math.ceil((first + last) / 7) * 7)].map((_, i) => {
+      const d = i - first + 1;
+      if (d < 1 || d > last) return '<div class="st-day off"></div>';
+      const ds = `${stYm}-${String(d).padStart(2, '0')}`, ev = stEvents(ds), off = stClosed(ds), w = i % 7;
+      const show = ev.length > 3 ? 2 : 3;
+      return `<button type="button" data-sd="${ds}" aria-label="${fmtJpDate(ds)}" aria-pressed="${ds === stSel}" class="st-day ${w === 0 ? 'sun' : w === 6 ? 'sat' : ''} ${off ? 'off' : ''} ${ds === today ? 'today' : ''} ${ds === stSel ? 'sel' : ''}"><b>${d}</b>${off ? '休み' : ev.slice(0, show).map((e) => `<span class="st-ev" style="--c:${stKind(e.kind)[2]}">${esc(e.name)}</span>`).join('') + (ev.length > show ? `<span>ほか${ev.length - show}件</span>` : '')}</button>`;
+    }).join('');
+    const ev = stEvents(stSel), off = stClosed(stSel);
+    el.innerHTML = `
+      <div class="st-head">
+        <div class="set-tabs"><button type="button" class="seg-btn active">予定</button><button type="button" class="seg-btn" data-snext>お知らせ</button><button type="button" class="seg-btn" data-snext>写真</button></div>
+        <button type="button" class="btn-outline" id="stOpen" style="height:42px;padding:0 18px;margin-bottom:12px;">サイトで確認</button>
+      </div>
+      <div class="st-cols">
+        <div class="panel set-panel">
+          <div class="st-month"><button type="button" class="cal-nav" data-sm="-1" aria-label="前の月">‹</button><span>${y}年${m}月</span><button type="button" class="cal-nav" data-sm="1" aria-label="次の月">›</button></div>
+          <div class="cal-grid" style="flex:none;">${WD.map((x, i) => `<span class="cal-wd ${i === 0 ? 'sun' : i === 6 ? 'sat' : ''}">${x}</span>`).join('')}</div>
+          <div class="st-cal">${cells}</div>
+        </div>
+        <div class="panel set-panel">
+          <div class="set-h"><span>${fmtJpDate(stSel)}</span></div>
+          <div class="st-list scroll-box">${off ? '<div class="empty">この日は休みです</div>' : ev.map((e) => `<button type="button" class="st-row" style="--c:${stKind(e.kind)[2]}" data-se="${ST_SAMPLE.indexOf(e)}"><b>${esc(e.name)}</b><span>${stTime(e)}　${e.date ? 'この日だけ' : '毎週'}</span></button>`).join('') || '<div class="empty">予定はありません</div>'}</div>
+          ${off ? '<button type="button" class="btn-dashed" id="stOffX">休みを取り消す</button>' : '<button type="button" class="btn-dashed" id="stAdd">＋ 予定を追加</button><button type="button" class="btn-outline" id="stOff" style="height:44px;">この日を休みにする</button>'}
+        </div>
+      </div>`;
+    const on = (sel, fn) => el.querySelectorAll(sel).forEach((b) => b.addEventListener('click', () => fn(b)));
+    on('[data-sd]', (b) => { stSel = b.dataset.sd; renderSite(); });
+    on('[data-sm]', (b) => { const d = new Date(y, m - 1 + +b.dataset.sm, 1); stYm = ymd(d).slice(0, 7); stSel = bizDateOf().startsWith(stYm) ? bizDateOf() : `${stYm}-01`; renderSite(); });
+    on('[data-se]', (b) => openSiteEventModal(ST_SAMPLE[+b.dataset.se]));
+    on('[data-snext]', () => toast('この画面は、まだ作っていません'));
+    on('#stAdd', () => openSiteEventModal(null));
+    on('#stOff,#stOffX', stMock);
+    on('#stOpen', () => window.open('../#schedule', '_blank', 'noopener'));
+  }
+
+  function openSiteEventModal(src) {
+    const e = src ? { ...src } : { kind: 'tour', name: '', date: stSel, start: '', end: '', desc: '' };
+    let rep = e.date ? 'once' : 'week';
+    const draw = () => {
+      const tour = e.kind === 'tour';
+      const names = CONFIG.tournaments.map((t) => t.name);
+      if (tour && e.name && !names.includes(e.name)) names.push(e.name);
+      const lbl = (t) => `<span class="st-lbl">${t}</span>`;
+      const seg = (k, list, v) => list.map(([a, b]) => `<button type="button" class="seg-btn ${a === v ? 'active' : ''}" aria-pressed="${a === v}" data-${k}="${a}">${b}</button>`).join('');
+      openModal({
+        title: src ? '予定を変更' : '予定を追加',
+        sub: fmtJpDate(stSel),
+        wide: true,
+        headRight: src ? '<button type="button" class="btn-outline" id="stDel" style="height:38px;padding:0 14px;color:#D92D3A;">削除する</button>' : '',
+        body: `
+          <div class="set-row">${lbl('種類')}${seg('sk', ST_KINDS, e.kind)}</div>
+          <div class="set-row">${lbl('名前')}${tour ? `<select id="stName" aria-label="名前">${e.name ? '' : '<option value="" hidden>選んでください</option>'}${names.map((n) => `<option ${n === e.name ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>` : `<input type="text" class="set-txt" id="stName" aria-label="名前" maxlength="20" value="${esc(e.name)}">`}</div>
+          <div class="set-row">${lbl('開始')}<input type="text" class="set-txt" id="stStart" aria-label="開始" maxlength="5" placeholder="18:00" value="${e.start}"><span class="st-lbl" style="text-align:right;">${tour ? '受付終了' : '終了'}</span><input type="text" class="set-txt" id="stEnd" aria-label="${tour ? '受付終了' : '終了'}" maxlength="5" placeholder="${tour ? '20:00' : '24:00'}" value="${e.end}"></div>
+          <div class="set-row" style="align-items:flex-start;">${lbl('説明')}<textarea class="st-area" id="stDesc" aria-label="説明" maxlength="100">${esc(e.desc)}</textarea></div>
+          <div class="set-row">${lbl('繰り返し')}${seg('sr', [['once', 'この日だけ'], ['week', `毎週${WD[wdOf(stSel)]}曜日`]], rep)}</div>`,
+        foot: '<button type="button" class="btn-outline" id="mNo">キャンセル</button><button type="button" class="btn-felt" id="mYes">保存</button>',
+      });
+      const keep = () => { e.name = document.getElementById('stName').value; e.start = document.getElementById('stStart').value; e.end = document.getElementById('stEnd').value; e.desc = document.getElementById('stDesc').value; };
+      modalBody.querySelectorAll('[data-sk]').forEach((b) => b.addEventListener('click', () => { keep(); if (b.dataset.sk !== e.kind) { e.kind = b.dataset.sk; e.name = e.kind === 'ring' ? 'リングゲーム' : ''; } draw(); }));
+      modalBody.querySelectorAll('[data-sr]').forEach((b) => b.addEventListener('click', () => { keep(); rep = b.dataset.sr; draw(); }));
+      document.getElementById('mNo').addEventListener('click', closeModal);
+      document.getElementById('mYes').addEventListener('click', () => { closeModal(); stMock(); });
+      if (src) document.getElementById('stDel').addEventListener('click', () => confirmDelete(e.name, '', stMock));
+    };
+    draw();
   }
 
   function confirmDelete(name, note, done) {
