@@ -1103,9 +1103,9 @@
   .st-area { flex: 1; min-width: 0; height: 84px; padding: 8px 10px; border: 2px solid var(--line-2); border-radius: 10px; font: inherit; font-size: 13px; line-height: 1.6; resize: none; outline: none; }
   .st-top { flex: none; padding: 14px 18px; gap: 10px; margin-bottom: 12px; }
   .st-thumb { flex: none; width: 84px; height: 56px; border-radius: 8px; object-fit: cover; background: #EDE8F7; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: var(--muted); }
-  .st-badge { flex: none; width: 74px; padding: 5px 0; border-radius: 8px; text-align: center; font-size: 13px; font-weight: 800; background: var(--done-bg); color: var(--muted); }
-  .st-badge.on { background: #DDF3E6; color: #17663F; }
-  .st-badge.draft { background: #FFF1CC; color: #6B4A00; }
+  .nw-badge { flex: none; width: 74px; padding: 5px 0; border-radius: 8px; text-align: center; font-size: 13px; font-weight: 800; background: var(--done-bg); color: var(--muted); }
+  .nw-badge.on { background: #DDF3E6; color: #17663F; }
+  .nw-badge.draft { background: #FFF1CC; color: #6B4A00; }
   .st-photos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: max-content; gap: 12px !important; }
   .st-photo { display: flex; flex-direction: column; border: 2px solid var(--line); border-radius: 12px; background: #FFFFFF; overflow: hidden; }
   .st-photo > img, .st-photo > video { display: block; width: 100%; height: 138px; object-fit: cover; background: #EDE8F7; }
@@ -4740,7 +4740,7 @@
           <div class="tt-row">
             ${n.img ? `<img class="st-thumb" src="${n.img}" alt="">` : '<span class="st-thumb">画像なし</span>'}
             <div class="tt-main" data-ne="${i}"><div class="tt-name">${esc(n.title)}</div><div class="tt-sub">${fmtJpDate(n.from)}から${n.to ? `${fmtJpDate(n.to)}まで` : ''}</div></div>
-            <span class="st-badge ${c}">${l}</span>
+            <span class="nw-badge ${c}">${l}</span>
             <button type="button" class="del-x" data-nd="${i}" aria-label="このお知らせを削除">×</button>
           </div>`; }).join('')}</div>
         <button type="button" class="btn-dashed" id="nAdd" style="align-self:flex-start;flex:none;">＋ お知らせを追加</button>
@@ -4785,12 +4785,10 @@
   const ST_PHOTOS = [
     { name: 'トップの動画（スマホ）', src: '../img/hero-sp.webp', where: 'トップ', video: true },
     { name: 'トップの動画（PC）', src: '../img/hero-pc.webp', where: 'トップ', video: true },
-    { name: '遊んでいる様子', src: '../img/game.webp', where: 'トップ、初心者講習、パルプンテについて' },
-    { name: 'スタッフ2人', src: '../img/two.webp', where: 'トップ、はじめての方へ' },
-    { name: '看板とスタッフ', src: '../img/entrance.webp', where: 'トップ、はじめての方へ、パルプンテについて、場所・営業時間' },
-    { name: 'ビルの前のスタッフ', src: '../img/building.webp', where: 'トップ、はじめての方へ' },
-    { name: 'カードを広げるディーラー', src: '../img/dealer.webp', where: '初心者講習' },
-    { name: 'チップ', src: '../img/chips.webp', where: '初心者講習' },
+    { name: '遊んでいる様子', src: '../img/game.webp', where: 'トップ、パルプンテについて' },
+    { name: 'チップに手を添えるスタッフ', src: '../img/owner.webp', where: 'トップ' },
+    { name: '看板とスタッフ', src: '../img/entrance.webp', where: 'トップ、パルプンテについて、場所・営業時間' },
+    { name: 'ビルの前のスタッフ', src: '../img/building.webp', where: 'トップ、場所・営業時間' },
     { name: 'ポーカー卓', src: '../img/game-rental.webp', where: '貸卓、パルプンテについて' },
     { name: 'ビルの入口', src: '../img/access.webp', where: 'トップ、場所・営業時間' },
     { name: '店の看板', src: '../img/sign.webp', where: 'トップ' },
