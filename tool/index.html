@@ -1101,6 +1101,7 @@
   .st-row span { font-size: 12px; color: var(--muted); font-weight: 700; }
   .st-lbl { width: 84px; flex: none; font-size: 13px; font-weight: 800; }
   .st-area { flex: 1; min-width: 0; height: 84px; padding: 8px 10px; border: 2px solid var(--line-2); border-radius: 10px; font: inherit; font-size: 13px; line-height: 1.6; resize: none; outline: none; }
+  .st-top { flex: none; padding: 14px 18px; gap: 10px; margin-bottom: 12px; }
   .st-thumb { flex: none; width: 84px; height: 56px; border-radius: 8px; object-fit: cover; background: #EDE8F7; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: var(--muted); }
   .st-badge { flex: none; width: 74px; padding: 5px 0; border-radius: 8px; text-align: center; font-size: 13px; font-weight: 800; background: var(--done-bg); color: var(--muted); }
   .st-badge.on { background: #DDF3E6; color: #17663F; }
@@ -1606,6 +1607,8 @@
     chipWord: 'チップ', // 呼び方：ひらがな・カタカナ3文字（ツールの文字をすべてこれにそろえる）
     notice: '土曜フリーロール15K 15:00開始',
     noticeVisible: true,
+    noticeKind: 'plan', // トップの一番上：plan＝予定から選ぶ／text＝文字を入れる
+    noticePlan: '',
     paymentMethods: ['現金', 'カード', 'QR', 'PLAYERS+ポイント'],
   };
   const DEFAULT_CONFIG = JSON.parse(JSON.stringify(CONFIG));
@@ -4357,14 +4360,6 @@
           </div>
           <div style="display:flex;flex-direction:column;gap:14px;">
             <div class="panel" style="padding:16px 18px;gap:10px;">
-              <div class="set-h"><span>ホームのお知らせ</span></div>
-              <input type="text" class="set-txt" style="flex:none;" id="sNotice" maxlength="40" value="${esc(CONFIG.notice)}">
-              <div class="seg-group" style="width:180px;">
-                <button type="button" class="seg-btn ${CONFIG.noticeVisible ? 'active' : ''}" id="sNOn">出す</button>
-                <button type="button" class="seg-btn ${!CONFIG.noticeVisible ? 'active' : ''}" id="sNOff">消す</button>
-              </div>
-            </div>
-            <div class="panel" style="padding:16px 18px;gap:10px;">
               <div class="set-h"><span>CSV</span></div>
               <div class="set-row">
                 <span class="set-lbl">書き出す</span>
@@ -4443,9 +4438,6 @@
     on('sCudOff', 'click', () => { CONFIG.chipUseDefault = false; saveAll(); renderSettings(); });
     on('sCsvMem', 'click', exportMembersCsv);
     on('sCsvCo', 'click', exportCheckoutsCsv);
-    on('sNotice', 'input', (e) => { CONFIG.notice = e.target.value; });
-    on('sNOn', 'click', () => { CONFIG.noticeVisible = true; renderSettings(); });
-    on('sNOff', 'click', () => { CONFIG.noticeVisible = false; renderSettings(); });
   }
 
   const SELL_MODES = [
@@ -4721,9 +4713,27 @@
     { title: 'タッグトーナメントを開催します', body: '2人1組で参加するトーナメントです。', img: '../img/today-freeroll.webp', from: '2026-12-20', to: '2026-12-26', draft: false },
   ];
   const newsState = (n) => { const t = bizDateOf(); return n.draft ? ['draft', '下書き'] : n.to && n.to < t ? ['', '終了'] : n.from > t ? ['draft', '公開前'] : ['on', '公開中']; };
+  // これから14日間のトーナメントとイベント（トナメの名前は「商品」のトーナメントと同じもの）
+  const topPlans = () => {
+    const out = [], t = new Date(`${bizDateOf()}T00:00`);
+    for (let i = 0; i < 14; i++) {
+      const ds = ymd(new Date(t.getFullYear(), t.getMonth(), t.getDate() + i));
+      stEvents(ds).filter((e) => e.kind === 'tour' || e.kind === 'event').forEach((e) => out.push([`${ds}|${e.name}`, `${fmtJpDate(ds)}　${e.name}`]));
+    }
+    return out;
+  };
   function renderSiteNews(el) {
+    const byText = CONFIG.noticeKind === 'text', dis = CONFIG.noticeVisible ? '' : 'disabled', plans = topPlans();
+    if (!plans.some(([k]) => k === CONFIG.noticePlan)) CONFIG.noticePlan = (plans[0] || [''])[0];
     el.innerHTML = `
       <div class="st-head"><div class="set-tabs">${stTabs()}</div>${ST_OPEN}</div>
+      <div class="panel st-top">
+        <div class="set-h"><span>トップの一番上</span><div class="seg-group" style="width:150px;"><button type="button" class="seg-btn ${CONFIG.noticeVisible ? 'active' : ''}" aria-pressed="${!!CONFIG.noticeVisible}" data-nv="1">出す</button><button type="button" class="seg-btn ${CONFIG.noticeVisible ? '' : 'active'}" aria-pressed="${!CONFIG.noticeVisible}" data-nv="">消す</button></div></div>
+        <div class="set-row ${CONFIG.noticeVisible ? '' : 'seg-off'}">
+          <div class="seg-group" style="width:270px;flex:none;"><button type="button" class="seg-btn ${byText ? '' : 'active'}" aria-pressed="${!byText}" data-nk="plan" ${dis}>予定から選ぶ</button><button type="button" class="seg-btn ${byText ? 'active' : ''}" aria-pressed="${byText}" data-nk="text" ${dis}>文字を入れる</button></div>
+          ${byText ? `<input type="text" class="set-txt" id="nTop" aria-label="トップの一番上に出す文字" maxlength="40" value="${esc(CONFIG.notice)}" ${dis}>` : `<select id="nTop" class="set-sel" style="flex:1;min-width:0;height:40px;" aria-label="トップの一番上に出す予定" ${dis}>${plans.map(([k, l]) => `<option value="${esc(k)}" ${k === CONFIG.noticePlan ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`}
+        </div>
+      </div>
       <div class="panel set-panel">
         <div class="set-h"><span>お知らせ</span></div>
         <div class="set-list scroll-box">${ST_NEWS.map((n, i) => { const [c, l] = newsState(n); return `
@@ -4738,6 +4748,9 @@
     bindSiteHead(el);
     el.querySelectorAll('[data-ne]').forEach((b) => b.addEventListener('click', () => openNewsModal(ST_NEWS[+b.dataset.ne])));
     el.querySelectorAll('[data-nd]').forEach((b) => b.addEventListener('click', () => confirmDelete(ST_NEWS[+b.dataset.nd].title, '', stMock)));
+    el.querySelectorAll('[data-nv]').forEach((b) => b.addEventListener('click', () => { CONFIG.noticeVisible = !!b.dataset.nv; saveAll(); renderSite(); }));
+    el.querySelectorAll('[data-nk]').forEach((b) => b.addEventListener('click', () => { CONFIG.noticeKind = b.dataset.nk; saveAll(); renderSite(); }));
+    el.querySelector('#nTop').addEventListener('change', (e) => { CONFIG[byText ? 'notice' : 'noticePlan'] = e.target.value; saveAll(); });
     el.querySelector('#nAdd').addEventListener('click', () => openNewsModal(null));
   }
   function openNewsModal(src) {
