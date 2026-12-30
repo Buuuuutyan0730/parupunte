@@ -1549,9 +1549,7 @@
     const ar = window.fitPage();
     if (ar && Math.abs(document.documentElement.clientWidth - window.fitPageW) < 4) { stageEl.style.transform = 'none'; return; }
     const scale = Math.min(w / W, h / H);
-    // ほかのページの中に表示されているときの指の操作：スクロールが端末の動きのままになる zoom で縮める
-    if (scale < 1 && matchMedia('(pointer: coarse)').matches && CSS.supports('zoom', '0.5')) { stageEl.style.transform = 'none'; stageEl.style.zoom = scale; return; }
-    stageEl.style.zoom = '';
+    // zoom は使わない：iPhone・iPad では枠だけ縮んで文字が元の大きさのまま残る
     stageEl.style.transform = `scale(${scale})`;
   }
   fitStage();
