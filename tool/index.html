@@ -1108,11 +1108,21 @@
   .nw-badge.draft { background: #FFF1CC; color: #6B4A00; }
   .st-photos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: max-content; gap: 12px !important; }
   .st-photo { display: flex; flex-direction: column; border: 2px solid var(--line); border-radius: 12px; background: #FFFFFF; overflow: hidden; }
-  .st-photo > img, .st-photo > video { display: block; width: 100%; height: 138px; object-fit: cover; background: #EDE8F7; }
-  .st-photo > div { padding: 9px 12px 0; }
-  .st-photo b { display: block; font-size: 14px; }
-  .st-photo span { display: block; font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .st-photo > div.st-btns { display: flex; gap: 8px; padding-bottom: 12px; }
+  .st-photos h3 { grid-column: 1 / -1; margin: 10px 0 -2px; font-size: 16px; font-weight: 900; }
+  .st-photos h3:first-child { margin-top: 0; }
+  .st-shot { height: 196px; padding: 8px; display: flex; align-items: center; justify-content: center; background: #EDE8F7; box-sizing: border-box; }
+  .st-shot > div { position: relative; overflow: hidden; border-radius: 4px; }
+  .st-shot > div > img { display: block; width: 100%; height: 100%; }
+  /* 写真が出る所の枠 */
+  .st-shot i { position: absolute; box-sizing: border-box; overflow: hidden; border: 3px solid #F2A900; border-radius: 4px; box-shadow: 0 0 0 999px rgba(20, 10, 36, .42); }
+  .st-shot i > * { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .st-cap { padding: 9px 12px 0; }
+  .st-photo b { display: block; font-size: 14px; line-height: 1.45; }
+  .st-photo span { display: block; margin-top: 2px; font-size: 12px; font-weight: 700; color: var(--muted); }
+  .st-ph { align-items: center !important; }
+  .st-ph > div { display: flex; gap: 6px; }
+  .st-ph .seg-btn { width: 84px; height: 36px; font-size: 13px; }
+  .st-photo > div.st-btns { display: flex; gap: 8px; margin-top: auto; padding: 10px 12px 12px; }
   .st-btns .btn-outline { flex: 1; height: 38px; padding: 0 4px; font-size: 13px; }
   .set-row .seg-btn { flex: 1; height: 38px; font-size: 13px; padding: 0 4px; }
 
@@ -4779,33 +4789,60 @@
     $('mYes').addEventListener('click', save);
   }
 
-  /* 写真（見本） */
-  const ST_PHOTOS = [
-    { name: 'トップの動画（スマホ）', src: '../img/hero-sp.webp', where: 'トップ', video: true },
-    { name: 'トップの動画（PC）', src: '../img/hero-pc.webp', where: 'トップ', video: true },
-    { name: '遊んでいる様子', src: '../img/game.webp', where: 'トップ、パルプンテについて' },
-    { name: 'チップに手を添えるスタッフ', src: '../img/owner.webp', where: 'トップ' },
-    { name: '看板とスタッフ', src: '../img/entrance.webp', where: 'トップ、パルプンテについて、場所・営業時間' },
-    { name: 'ビルの前のスタッフ', src: '../img/building.webp', where: 'トップ、場所・営業時間' },
-    { name: 'ポーカー卓', src: '../img/game-rental.webp', where: '貸卓、パルプンテについて' },
-    { name: 'ビルの入口', src: '../img/access.webp', where: 'トップ、場所・営業時間' },
-    { name: '店の看板', src: '../img/sign.webp', where: 'トップ' },
+  /* 写真（見本）：サイトの「どこに出るか」で並べる。
+     sp / pc … 画面の切り抜き（shots/）の縦横比と、写真の位置（左・上・幅・高さの%）、写真の見せる所
+     split … スマホとPCで別の写真を出している所 */
+  const ST_PLACES = [
+    { page: 'トップ', slots: [
+      { id: 'top-video', name: '一番上の動画', sp: [0.4418, 0.0, 5.36, 100.0, 89.29, '50% 50%'], pc: [1.4286, 0.0, 0.0, 81.67, 89.29, '50% 50%'], split: true, video: true },
+      { id: 'top-notice', name: '一番上のお知らせの写真', sp: [0.75, 3.08, 41.15, 25.64, 17.69, '40% 60%'], pc: [1.5979, 83.61, 45.33, 5.0, 9.33, '40% 60%'] },
+      { id: 'top-first', name: '「今夜、遊んでみませんか」の写真', sp: [0.75, 6.15, 30.38, 87.69, 39.23, '50% 11%'], pc: [1.5979, 52.92, 25.56, 41.67, 48.89, '50% 6%'] },
+      { id: 'top-ring', name: '今日の予定の「リングゲーム」', sp: [0.75, 76.41, 33.98, 23.59, 32.05, '50% 50%'], pc: [1.5979, 35.42, 35.19, 27.78, 29.63, '50% 50%'] },
+      { id: 'top-about', name: 'ABOUTの背景', sp: [0.5906, 0.0, 5.36, 100.0, 89.29, '50% 100%'], pc: [1.5979, 0.0, 16.67, 50.0, 66.67, '50% 33%'] },
+      { id: 'top-access1', name: 'ACCESSの「1階の魚民が目印」', sp: [0.75, 6.15, 27.31, 42.31, 45.38, '50% 9%'], pc: [1.5979, 51.53, 23.89, 43.06, 52.22, '30% 30%'], split: true },
+      { id: 'top-access2', name: 'ACCESSの「お店は6階です」', sp: [0.75, 51.54, 27.31, 42.31, 45.38, '50% 0%'], pc: [1.5979, 51.53, 38.11, 43.06, 23.78, '62% 50%'], split: true },
+    ] },
+    { page: '貸卓', slots: [
+      { id: 'rental-top', name: '一番上の背景', sp: [0.75, 0.0, 7.69, 100.0, 84.62, '50% 60%'], pc: [1.5979, 0.0, 8.11, 100.0, 68.89, '50% 60%'] },
+    ] },
+    { page: 'パルプンテについて', slots: [
+      { id: 'about-top', name: '一番上の写真', sp: [0.5445, 0.0, 5.36, 100.0, 89.29, '50% 50%'], pc: [1.5979, 0.0, 6.67, 64.0, 86.67, '50% 50%'] },
+      { id: 'about-story', name: 'STORYの写真', sp: [0.75, 0.0, 23.08, 100.0, 53.85, '50% 13%'], pc: [1.5979, 50.14, 18.89, 44.44, 62.22, '50% 6%'] },
+      { id: 'about-history', name: 'HISTORYの写真', sp: [0.75, 6.15, 11.54, 87.69, 76.92, '50% 23%'], pc: [1.5979, 58.47, 14.44, 36.11, 71.11, '50% 20%'] },
+      { id: 'about-end', name: '一番下の背景', sp: [0.75, 0.0, 5.77, 100.0, 88.46, '50% 45%'], pc: [1.5979, 0.0, 18.89, 100.0, 62.22, '50% 45%'] },
+    ] },
+    { page: '場所・営業時間', slots: [
+      { id: 'access-top', name: '住所の上の写真', sp: [0.75, 0.0, 25.0, 100.0, 50.0, '30% 32%'], pc: [1.5979, 5.42, 21.11, 89.17, 57.78, '50% 7%'], split: true },
+      { id: 'access-sign', name: '「この看板がお迎えします」の写真', sp: [0.75, 6.15, 21.15, 87.69, 57.69, '50% 21%'], pc: [1.5979, 53.06, 15.56, 41.53, 68.89, '50% 13%'] },
+    ] },
   ];
+  let stDev = 'sp';
+  const stNow = {}; // 変えた写真。鍵は「場所」か「場所-sp / 場所-pc」
+  const stKey = (x) => (x.split ? `${x.id}-${stDev}` : x.id);
   function renderSitePhotos(el) {
+    const old = el.querySelector('.st-photos'), y = old ? old.scrollTop : 0;
+    const card = (x) => {
+      const [ar, l, t, w, h, pos] = x[stDev], now = stNow[stKey(x)], word = x.video ? '動画' : '写真';
+      const media = !now ? '' : x.video ? `<video src="${now}" muted playsinline autoplay loop style="object-position:${pos}"></video>` : `<img src="${now}" alt="" style="object-position:${pos}">`;
+      return `
+          <div class="st-photo">
+            <div class="st-shot"><div style="aspect-ratio:${ar};${ar < 1.55 ? 'height:100%' : 'width:100%'}"><img src="shots/${x.id}-${stDev}.webp" alt=""><i style="left:${l}%;top:${t}%;width:${w}%;height:${h}%">${media}</i></div></div>
+            <div class="st-cap"><b>${x.name}</b><span>${x.split ? (stDev === 'sp' ? 'スマホだけに出ます' : 'PCだけに出ます') : 'スマホとPCの両方に出ます'}</span></div>
+            <div class="st-btns"><button type="button" class="btn-outline" data-pc="${x.id}">${word}を変更</button><button type="button" class="btn-outline" data-pr="${x.id}" ${now ? '' : 'disabled'}>元に戻す</button></div>
+          </div>`;
+    };
     el.innerHTML = `
       <div class="st-head"><div class="set-tabs">${stTabs()}</div>${ST_OPEN}</div>
       <div class="panel set-panel">
-        <div class="set-h"><span>写真</span></div>
-        <div class="set-list scroll-box st-photos">${ST_PHOTOS.map((x, i) => { const w = x.video ? '動画' : '写真'; return `
-          <div class="st-photo">
-            ${x.now && x.video ? `<video src="${x.now}" muted playsinline autoplay loop></video>` : `<img src="${x.now || x.src}" alt="${x.name}">`}
-            <div><b>${x.name}</b><span title="${x.where}">使う場所：${x.where}</span></div>
-            <div class="st-btns"><button type="button" class="btn-outline" data-pc="${i}">${w}を変更</button><button type="button" class="btn-outline" data-pr="${i}" ${x.now ? '' : 'disabled'}>元の${w}に戻す</button></div>
-          </div>`; }).join('')}</div>
+        <div class="set-h st-ph"><span>写真</span><div>${[['sp', 'スマホ'], ['pc', 'PC']].map(([k, n]) => `<button type="button" class="seg-btn ${stDev === k ? 'active' : ''}" aria-pressed="${stDev === k}" data-dev="${k}">${n}</button>`).join('')}</div></div>
+        <div class="set-list scroll-box st-photos">${ST_PLACES.map((p) => `<h3>${p.page}</h3>${p.slots.map(card).join('')}`).join('')}</div>
       </div>`;
     bindSiteHead(el);
-    el.querySelectorAll('[data-pc]').forEach((b) => b.addEventListener('click', () => { const x = ST_PHOTOS[+b.dataset.pc]; pickFile(x.video ? 'video/mp4' : 'image/*', (u) => { x.now = u; renderSite(); stMock(); }); }));
-    el.querySelectorAll('[data-pr]').forEach((b) => b.addEventListener('click', () => { ST_PHOTOS[+b.dataset.pr].now = ''; renderSite(); stMock(); }));
+    el.querySelector('.st-photos').scrollTop = y;
+    const find = (id) => ST_PLACES.flatMap((p) => p.slots).find((x) => x.id === id);
+    el.querySelectorAll('[data-dev]').forEach((b) => b.addEventListener('click', () => { stDev = b.dataset.dev; renderSite(); }));
+    el.querySelectorAll('[data-pc]').forEach((b) => b.addEventListener('click', () => { const x = find(b.dataset.pc), k = stKey(x); pickFile(x.video ? 'video/mp4' : 'image/*', (u) => { stNow[k] = u; renderSite(); stMock(); }); }));
+    el.querySelectorAll('[data-pr]').forEach((b) => b.addEventListener('click', () => { delete stNow[stKey(find(b.dataset.pr))]; renderSite(); stMock(); }));
   }
 
   // 毎週の予定：この日だけか、毎週分の全部か
