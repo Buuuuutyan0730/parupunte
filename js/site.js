@@ -58,7 +58,7 @@ const S = Object.assign({ user: null, day: TODAY, filter: 'all', plans: {}, come
 })());
 if (S.day < TODAY) S.day = TODAY;
 const save = () => { try { sessionStorage.setItem('state', JSON.stringify(S)); } catch (e) { /* 保存できない環境 */ } };
-const go = page => { save(); closeDialog(); location.href = page.includes('.html') ? page : page + '.html'; };
+const go = page => { leave(); closeDialog(); location.href = page.includes('.html') ? page : page + '.html'; };
 
 /* ---------- 開いて出る窓 ---------- */
 const dg = $('#dg');
@@ -400,11 +400,20 @@ addEventListener('scroll', () => {
   clearTimeout(moveTimer);
   moveTimer = setTimeout(() => { y0 = null; placeBack(); document.documentElement.classList.remove('mv'); }, 500);
 }, { passive: true });
-/* 同じサイトの中から来たときは前のページへ、そうでなければ1つ上のページへ */
+/* このサイトの中で通ったページの順番。サイトの中から来たときだけ、前のページへ戻る */
+const store = { get(k) { try { return JSON.parse(sessionStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 保存できない環境 */ } } };
+let trail = [];
+function readTrail(cameBack) {
+  trail = store.get('trail') || [];
+  if ((cameBack || store.get('back')) && trail.includes(PAGE)) trail = trail.slice(0, trail.lastIndexOf(PAGE) + 1);
+  else if (store.get('inside')) { if (trail.at(-1) !== PAGE) trail.push(PAGE); } else trail = [PAGE];
+  store.set('trail', trail);
+  store.set('inside', false);
+  store.set('back', false);
+}
+const leave = () => { save(); store.set('inside', true); };
 function goBack(link) {
-  let inside = false;
-  try { inside = history.length > 1 && !!document.referrer && new URL(document.referrer).origin === location.origin; } catch (e) { /* 分からないときは1つ上へ */ }
-  if (inside) history.back(); else location.href = link.href;
+  if (trail.length > 1) { store.set('back', true); history.back(); } else { leave(); location.href = link.href; }
 }
 
 /* ---------- 動画は、見えているものだけを動かす ---------- */
@@ -430,7 +439,7 @@ document.addEventListener('click', e => {
   const back = c.closest('[data-back]');
   if (back) { e.preventDefault(); goBack(back); return; }
   const link = c.closest('a[href]');
-  if (link) { save(); if ($('#mn').open) $('#mn').close(); return; }
+  if (link) { if (link.target !== '_blank') leave(); if ($('#mn').open) $('#mn').close(); return; }
   const q = c.closest('.fq');
   if (q) { const open = q.getAttribute('aria-expanded') !== 'true'; q.setAttribute('aria-expanded', open); document.getElementById(q.getAttribute('aria-controls')).hidden = !open; return; }
   const yn = c.closest('.yn [data-v]');
@@ -478,6 +487,7 @@ paintSchedule();
 paint();
 playVideos();
 placeBack();
+readTrail(performance.getEntriesByType('navigation')[0]?.type === 'back_forward');
 if (PAGE === 'mypage') runAfter();
 /* 戻るボタンで戻ってきたときも、窓を閉じて最新にする */
-addEventListener('pageshow', e => { if (e.persisted) { closeDialog(); if ($('#mn').open) $('#mn').close(); try { Object.assign(S, JSON.parse(sessionStorage.getItem('state'))); } catch (x) { /* そのまま */ } paint(); playVideos(); } });
+addEventListener('pageshow', e => { if (e.persisted) { readTrail(true); closeDialog(); if ($('#mn').open) $('#mn').close(); try { Object.assign(S, JSON.parse(sessionStorage.getItem('state'))); } catch (x) { /* そのまま */ } paint(); playVideos(); } });
