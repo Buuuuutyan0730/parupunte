@@ -4687,7 +4687,7 @@
   const ST_OPEN = '<button type="button" class="btn-outline" id="stOpen" style="height:42px;padding:0 18px;margin-bottom:12px;">サイトで確認</button>';
   const bindSiteHead = (el) => {
     el.querySelectorAll('[data-st]').forEach((b) => b.addEventListener('click', () => { stTab = b.dataset.st; renderSite(); }));
-    el.querySelector('#stOpen').addEventListener('click', () => window.open(stTab === 'plan' ? '../#schedule' : '../', '_blank', 'noopener'));
+    el.querySelector('#stOpen').addEventListener('click', () => window.open(stTab === 'plan' ? '../schedule.html' : '../', '_blank', 'noopener'));
   };
   // 画像を選ぶ（見本では、この画面の中だけで差しかわる）
   const pickFile = (accept, onPick) => {

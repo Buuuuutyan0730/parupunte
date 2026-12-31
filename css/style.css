@@ -1,0 +1,1085 @@
+/* いくつかのページで使う見た目。スマホだけ・PCだけの違いは、下の @media の中にあります */
+
+.site-header-header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  background: #FFFFFF;
+  border-bottom: 1px solid #D5CCE6;
+}
+.site-header-link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.site-header-photo {
+  display: block;
+}
+.site-header-nav {
+  margin-left: auto;
+  display: flex;
+  gap: 32px;
+}
+.site-header-link-2 {
+  flex: none;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: #33196B;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.site-header-link-3 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  padding: 0 28px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  background: #33196B;
+  color: #FFFFFF;
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+  flex: none;
+  width: 130px;
+}
+.site-header-link-4 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  color: #33196B;
+}
+.site-header-link-5 {
+  position: absolute;
+  top: calc(100% + 14px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 3px 14px rgba(30,21,48,.24);
+  color: #33196B;
+}
+.site-footer-footer {
+  background: #F0EDF5;
+}
+.site-footer-photo {
+  display: block;
+}
+.space-16 {
+  height: 16px;
+}
+.strong-17 {
+  font-size: 17px;
+}
+.site-footer-text {
+  margin: 6px 0 0;
+  font-size: 15px;
+}
+.site-footer-text-2 {
+  margin: 2px 0 8px;
+  font-size: 14px;
+  color: #5A5368;
+}
+.site-footer-box-2 {
+  display: flex;
+  gap: 28px;
+}
+.site-footer-link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: #5A5368;
+  font-size: 14px;
+  text-decoration: none;
+}
+.site-footer-box-3 {
+  border-top: 1px solid #D5CCE6;
+}
+.space-844 {
+  height: 844px;
+}
+.site-menu-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+  padding: 0 6px 0 16px;
+  border-bottom: 1px solid #D5CCE6;
+}
+.site-menu-photo {
+  display: block;
+  height: 36px;
+}
+.site-menu-nav {
+  display: grid;
+  gap: 16px;
+  padding: 28px 48px 28px;
+}
+.site-menu-link {
+  display: block;
+  min-height: 44px;
+  color: #33196B;
+  text-decoration: none;
+  line-height: 1.5;
+}
+.site-menu-label {
+  display: block;
+  font-family: 'Unbounded', Arial, sans-serif;
+  font-weight: 700;
+  font-size: 26px;
+  line-height: 1.35;
+}
+.site-menu-label-2 {
+  font-size: 14px;
+  font-weight: 500;
+}
+.site-menu-box {
+  padding: 0 48px;
+}
+.site-menu-link-2 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 56px;
+  padding: 0 28px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  background: #33196B;
+  color: #FFFFFF;
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+  width: 160px;
+}
+.band {
+  background: #FFFFFF;
+}
+.inner {
+  max-width: 1284px;
+  margin: 0 auto;
+  box-sizing: content-box;
+}
+.catch {
+  margin: 0;
+  font-weight: 900;
+  line-height: 1.55;
+  color: #33196B;
+  font-feature-settings: 'palt' 1;
+}
+.body-text-top {
+  line-height: 2;
+  color: #1E1530;
+}
+.space-32 {
+  height: 32px;
+}
+.debut-card {
+  border-radius: 12px;
+  background: #F6F4FA;
+}
+.debut-title {
+  margin: 0;
+  font-weight: 900;
+}
+.price {
+  white-space: nowrap;
+  color: #33196B;
+}
+.debut-price {
+  font-family: 'Unbounded', Arial, sans-serif;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.debut-yen {
+  margin-left: 6px;
+  font-size: 18px;
+}
+.debut-note {
+  display: block;
+  font-size: 13px;
+  color: #5A5368;
+}
+.debut-list {
+  list-style: none;
+  line-height: 2.1;
+}
+.section-title {
+  margin: 0;
+  border-bottom: 2px solid #33196B;
+  color: #33196B;
+}
+.section-title-en {
+  display: block;
+  font-family: 'Unbounded', Arial, sans-serif;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: .01em;
+}
+.section-title-ja {
+  display: block;
+  font-weight: 500;
+  line-height: 1.6;
+  color: #5A5368;
+}
+.arrow-circle {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #33196B;
+  color: #FFFFFF;
+}
+.action-card {
+  border-radius: 8px;
+  background: #F6F4FA;
+  text-align: center;
+}
+.button-small {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 52px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  background: #33196B;
+  color: #FFFFFF;
+  font-weight: 700;
+  text-decoration: none;
+  padding: 0;
+  font-size: 15px;
+}
+.band-dark {
+  background: #170C2B;
+}
+.section-title-white {
+  margin: 0;
+  border-bottom: 2px solid #FFFFFF;
+  color: #FFFFFF;
+}
+.section-title-ja-white {
+  display: block;
+  font-weight: 500;
+  line-height: 1.6;
+  color: #D9CDF0;
+}
+.icon-64 {
+  width: 64px;
+  height: 64px;
+  display: block;
+}
+.catch-white {
+  margin: 0;
+  font-weight: 900;
+  line-height: 1.55;
+  color: #FFFFFF;
+  font-feature-settings: 'palt' 1;
+}
+.button-line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 56px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  border: 2px solid #33196B;
+  color: #33196B;
+  background: #FFFFFF;
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+  padding: 0;
+}
+.page-head {
+  background: #FFFFFF;
+}
+.page-title {
+  margin: 0;
+  color: #33196B;
+  line-height: 1.25;
+}
+.page-title-en {
+  display: block;
+  font-family: 'Unbounded', Arial, sans-serif;
+  font-weight: 700;
+}
+.page-title-ja {
+  display: block;
+  margin-top: 8px;
+  font-weight: 700;
+  color: #5A5368;
+}
+.space-24 {
+  height: 24px;
+}
+.lead {
+  margin: 0;
+  line-height: 2;
+}
+.band-after-head {
+  background: #FFFFFF;
+}
+.band-pale {
+  background: #F6F4FA;
+}
+.space-28 {
+  height: 28px;
+}
+.no-margin {
+  margin: 0;
+}
+.game-list {
+  display: grid;
+}
+.game-card {
+  display: grid;
+  align-items: start;
+}
+.game-name {
+  margin: 0;
+  font-weight: 900;
+  line-height: 1.5;
+}
+.game-text {
+  margin: 8px 0 6px;
+  line-height: 1.9;
+  color: #5A5368;
+}
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 48px;
+  color: #1E1530;
+  font-weight: 500;
+  text-decoration: none;
+}
+.game-photo {
+  display: block;
+  overflow: hidden;
+  border-radius: 8px;
+}
+.game-img-sp {
+  width: 100%;
+  height: 76px;
+  object-fit: cover;
+  display: block;
+}
+.game-img-pc {
+  width: 100%;
+  height: 110px;
+  object-fit: cover;
+  display: block;
+}
+.game-when {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  color: #5B34B8;
+}
+.cover {
+  position: relative;
+  overflow: hidden;
+  color: #33196B;
+}
+.cover-img-sp {
+  width: 100%;
+  height: 440px;
+  object-fit: cover;
+  display: block;
+}
+.cover-img-pc {
+  width: 100%;
+  height: 620px;
+  object-fit: cover;
+  display: block;
+}
+.cover-title {
+  position: absolute;
+  margin: 0;
+  line-height: 1.2;
+}
+.cover-title-en {
+  display: block;
+  font-family: 'Unbounded', Arial, sans-serif;
+  font-weight: 700;
+}
+.cover-title-ja {
+  display: block;
+  margin-top: 12px;
+  font-weight: 700;
+}
+.action-cards {
+  display: grid;
+}
+.plain-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.flow-step {
+  position: relative;
+  display: grid;
+}
+.flow-line {
+  position: absolute;
+  top: 22px;
+  bottom: -22px;
+  width: 1px;
+  background: #D5CCE6;
+}
+.flow-dot {
+  position: absolute;
+  top: 16px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #33196B;
+}
+.flow-when-sp {
+  font-size: 13px;
+  color: #5A5368;
+}
+.flow-title {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-weight: 900;
+  line-height: 1.5;
+}
+.flow-number {
+  font-family: 'Unbounded', Arial, sans-serif;
+  font-weight: 700;
+  line-height: 1;
+  color: #5B34B8;
+}
+.flow-text {
+  line-height: 1.95;
+}
+.photo-frame {
+  overflow: hidden;
+  border-radius: 10px;
+}
+.flow-img {
+  object-fit: cover;
+  width: 100%;
+  display: block;
+}
+.flow-line-last {
+  position: absolute;
+  top: 22px;
+  bottom: 0px;
+  width: 1px;
+  background: #D5CCE6;
+}
+.space-20 {
+  height: 20px;
+}
+.grow {
+  flex: 1;
+}
+.body-text-top-2 {
+  margin: 0px 0 0;
+  line-height: 2;
+  color: #1E1530;
+}
+.rate-head {
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 8px;
+  font-size: 14px;
+  color: #5A5368;
+}
+.no-margin-2 {
+  margin: 0;
+  border-top: 1px solid #D5CCE6;
+}
+.faq-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  box-sizing: border-box;
+  border-bottom: 1px solid #D5CCE6;
+}
+.rate-name {
+  font-weight: 700;
+  line-height: 1.6;
+}
+.rate-price {
+  margin: 0;
+  text-align: right;
+}
+.rate-number {
+  font-family: 'Unbounded', Arial, sans-serif;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.rate-yen {
+  margin-left: 4px;
+  font-size: 13px;
+}
+.rate-wave {
+  margin: 0 6px;
+}
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 56px;
+  padding: 0 28px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  background: #33196B;
+  color: #FFFFFF;
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.row-note {
+  display: block;
+  font-size: 14px;
+  font-weight: 400;
+  color: #5A5368;
+}
+.table-unit {
+  margin-right: 6px;
+  font-size: 14px;
+}
+.table-number {
+  font-family: 'Unbounded', Arial, sans-serif;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.two-columns {
+  display: grid;
+}
+.faq-item-2 {
+  border-bottom: 1px solid #D5CCE6;
+}
+.faq-q {
+  flex: none;
+  font-family: 'Unbounded', Arial, sans-serif;
+  font-weight: 700;
+  font-size: 18px;
+  color: #5B34B8;
+}
+.faq-answer {
+  padding: 0 0 22px 32px;
+  line-height: 1.95;
+}
+.space-36 {
+  height: 36px;
+}
+.form-box {
+  max-width: 520px;
+}
+.clause {
+  padding: 22px 0;
+  border-bottom: 1px solid #D5CCE6;
+}
+.clause-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+.clause-text {
+  margin: 8px 0 0;
+  font-size: 15px;
+  line-height: 1.9;
+  color: #5A5368;
+}
+
+@media (max-width: 899px) {
+  .site-header-header {
+    justify-content: space-between;
+    height: 56px;
+    padding: 0 6px 0 16px;
+  }
+  .site-header-photo {
+    height: 36px;
+  }
+  .site-header-link-5 {
+    left: 14px;
+    width: 44px;
+    height: 44px;
+  }
+  .site-footer-footer {
+    padding: 44px 24px 36px;
+  }
+  .site-footer-box {
+    display: contents;
+  }
+  .site-footer-photo {
+    height: 42px;
+  }
+  .pc-box {
+    display: contents;
+  }
+  .site-footer-box-3 {
+    margin-top: 24px;
+    padding-top: 16px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .band {
+    padding: 56px 0 56px;
+  }
+  .inner {
+    padding: 0 24px;
+  }
+  .catch {
+    font-size: 31px;
+  }
+  .body-text-top {
+    margin: 18px 0 0;
+    font-size: 16px;
+  }
+  .debut-card {
+    padding: 26px 22px;
+  }
+  .debut-title {
+    font-size: 20px;
+  }
+  .debut-price {
+    font-size: 46px;
+  }
+  .debut-list {
+    margin: 12px 0 0;
+    padding: 14px 0 0;
+    border-top: 1px solid #D5CCE6;
+  }
+  .section-title {
+    padding-bottom: 16px;
+  }
+  .section-title-en {
+    font-size: 35px;
+  }
+  .section-title-ja {
+    margin-top: 6px;
+    font-size: 13px;
+  }
+  .arrow-circle {
+    width: 40px;
+    height: 40px;
+  }
+  .arrow-icon {
+    width: 18px;
+    height: 18px;
+  }
+  .action-card {
+    padding: 28px 8px 8px;
+  }
+  .space-18-24 {
+    height: 18px;
+  }
+  .band-dark {
+    padding: 56px 0 56px;
+  }
+  .section-title-white {
+    padding-bottom: 16px;
+  }
+  .section-title-ja-white {
+    margin-top: 6px;
+    font-size: 13px;
+  }
+  .catch-white {
+    font-size: 31px;
+  }
+  .page-head {
+    padding: 78px 0 40px;
+  }
+  .page-head-grid {
+    display: contents;
+  }
+  .page-title-en {
+    font-size: 40px;
+  }
+  .page-title-ja {
+    font-size: 15px;
+  }
+  .lead {
+    font-size: 16px;
+  }
+  .band-after-head {
+    padding: 0px 0 56px;
+  }
+  .band-pale {
+    padding: 56px 0 56px;
+  }
+  .split-5-7 {
+    display: contents;
+  }
+  .game-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+  }
+  .game-card {
+    grid-template-columns: minmax(0, 1fr) 112px;
+    gap: 16px;
+  }
+  .game-name {
+    font-size: 19px;
+  }
+  .game-text {
+    font-size: 14px;
+  }
+  .text-link {
+    font-size: 15px;
+  }
+  .space-28-44 {
+    height: 28px;
+  }
+  .cover {
+    height: 440px;
+  }
+  .cover-title {
+    left: 24px;
+    bottom: 40px;
+  }
+  .cover-title-en {
+    font-size: 42px;
+  }
+  .cover-title-ja {
+    font-size: 16px;
+  }
+  .action-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .space-32-48 {
+    height: 32px;
+  }
+  .flow-step {
+    grid-template-columns: 26px minmax(0, 1fr);
+    gap: 0 14px;
+    padding-bottom: 44px;
+  }
+  .flow-line {
+    left: 7px;
+  }
+  .flow-dot {
+    left: 2px;
+  }
+  .flow-when-sp {
+    display: block;
+  }
+  .flow-title {
+    font-size: 18px;
+  }
+  .flow-number {
+    font-size: 36px;
+  }
+  .flow-text {
+    margin: 12px 0 16px;
+    font-size: 15px;
+  }
+  .flow-img {
+    height: 176px;
+  }
+  .flow-line-last {
+    left: 7px;
+  }
+  .body-text-top-2 {
+    font-size: 16px;
+  }
+  .faq-item {
+    min-height: 66px;
+  }
+  .rate-name {
+    font-size: 16px;
+  }
+  .rate-number {
+    font-size: 20px;
+  }
+  .table-number {
+    font-size: 22px;
+  }
+  .space-26-36 {
+    height: 26px;
+  }
+  .two-columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .faq-question {
+    font-size: 16px;
+  }
+  .faq-answer {
+    font-size: 15px;
+  }
+}
+
+@media (min-width: 900px) {
+  .site-header-header {
+    gap: 40px;
+    height: 72px;
+    padding: 0 32px;
+  }
+  .site-header-photo {
+    height: 42px;
+  }
+  .site-header-link-5 {
+    left: 18px;
+    width: 48px;
+    height: 48px;
+  }
+  .site-footer-footer {
+    padding: 64px 32px 24px;
+  }
+  .site-footer-box {
+    max-width: 1284px;
+    margin: 0 auto 48px;
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    align-items: center;
+  }
+  .site-footer-photo {
+    height: 55px;
+  }
+  .site-footer-box-3 {
+    display: flex;
+    gap: 36px;
+    padding-top: 14px;
+  }
+  .band {
+    padding: 88px 0 88px;
+  }
+  .inner {
+    padding: 0 78px;
+  }
+  .catch {
+    font-size: 46px;
+  }
+  .body-text-top {
+    margin: 24px 0 0;
+    font-size: 17px;
+  }
+  .debut-card {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    align-items: center;
+    gap: 48px;
+    padding: 36px 48px;
+  }
+  .debut-title {
+    font-size: 26px;
+  }
+  .debut-price {
+    font-size: 60px;
+  }
+  .debut-list {
+    margin: 0;
+    padding: 0 0 0 48px;
+    border-left: 1px solid #D5CCE6;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 24px;
+  }
+  .section-title {
+    padding-bottom: 22px;
+  }
+  .section-title-en {
+    font-size: 54px;
+  }
+  .section-title-ja {
+    margin-top: 8px;
+    font-size: 15px;
+  }
+  .arrow-circle {
+    width: 48px;
+    height: 48px;
+  }
+  .arrow-icon {
+    width: 22px;
+    height: 22px;
+  }
+  .action-card {
+    padding: 36px 14px 14px;
+  }
+  .space-18-24 {
+    height: 24px;
+  }
+  .band-dark {
+    padding: 88px 0 88px;
+  }
+  .section-title-white {
+    padding-bottom: 22px;
+  }
+  .section-title-ja-white {
+    margin-top: 8px;
+    font-size: 15px;
+  }
+  .catch-white {
+    font-size: 46px;
+  }
+  .page-head {
+    padding: 80px 0 72px;
+  }
+  .page-head-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 72px;
+    align-items: start;
+  }
+  .page-title-en {
+    font-size: 72px;
+  }
+  .page-title-ja {
+    font-size: 18px;
+  }
+  .lead {
+    font-size: 17px;
+  }
+  .band-after-head {
+    padding: 0px 0 88px;
+  }
+  .band-pale {
+    padding: 88px 0 88px;
+  }
+  .split-5-7 {
+    display: grid;
+    grid-template-columns: 5fr 7fr;
+    gap: 88px;
+  }
+  .game-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 64px 72px;
+  }
+  .game-card {
+    grid-template-columns: minmax(0, 1fr) 180px;
+    gap: 28px;
+  }
+  .game-name {
+    font-size: 24px;
+  }
+  .game-text {
+    font-size: 15px;
+  }
+  .text-link {
+    font-size: 16px;
+  }
+  .space-28-44 {
+    height: 44px;
+  }
+  .cover {
+    height: 620px;
+  }
+  .cover-title {
+    left: 78px;
+    bottom: 90px;
+  }
+  .cover-title-en {
+    font-size: 84px;
+  }
+  .cover-title-ja {
+    font-size: 22px;
+  }
+  .action-cards {
+    grid-template-columns: repeat(2, minmax(0, 280px));
+    gap: 24px;
+  }
+  .space-32-48 {
+    height: 48px;
+  }
+  .flow-step {
+    grid-template-columns: 96px 1fr 420px;
+    gap: 0 40px;
+    padding-bottom: 64px;
+  }
+  .flow-line {
+    left: 101px;
+  }
+  .flow-dot {
+    left: 96px;
+  }
+  .c-box {
+    display: contents;
+  }
+  .flow-when-sp {
+    padding-top: 10px;
+  }
+  .flow-title {
+    font-size: 23px;
+  }
+  .flow-number {
+    font-size: 48px;
+  }
+  .flow-text {
+    margin: 16px 0 0px;
+    font-size: 16px;
+  }
+  .flow-img {
+    height: 250px;
+  }
+  .flow-when-pc {
+    padding-top: 10px;
+    font-size: 13px;
+    color: #5A5368;
+  }
+  .flow-line-last {
+    left: 101px;
+  }
+  .body-text-top-2 {
+    font-size: 17px;
+  }
+  .faq-item {
+    min-height: 76px;
+  }
+  .rate-name {
+    font-size: 18px;
+  }
+  .rate-number {
+    font-size: 26px;
+  }
+  .table-number {
+    font-size: 26px;
+  }
+  .space-26-36 {
+    height: 36px;
+  }
+  .two-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px;
+  }
+  .faq-question {
+    font-size: 17px;
+  }
+  .faq-answer {
+    font-size: 16px;
+  }
+  .form-box {
+    margin-left: auto;
+    margin-right: 60px;
+  }
+}
+
+/* スマホだけ、PCだけに出すもの */
+@media (min-width: 900px) { .only-sp { display: none !important; } }
+@media (max-width: 899px) { .only-pc { display: none !important; } }
+
+/* ページ全体の枠。大きさは js/fit.js が画面の幅から決めます */
+.page { width: var(--page-width, 390px); margin: 0 auto; zoom: var(--page-zoom, 1); }
+@media (min-width: 900px) { .page { width: var(--page-width, 1440px); } }
+#mn > div { zoom: var(--menu-zoom, 1); }
+.no-intro .intro { display: none; }
+#flow, #drinks { scroll-margin-top: 60px; }
+
+/* トップのPC版は、最初の動画をメニューより上に出す */
+@media (min-width: 900px) {
+  .page-home { display: flex; flex-direction: column; }
+  .page-home > main { display: contents; }
+  .page-home > main > * { flex: none; }
+  .page-home > main > .hero { order: -1; }
+}
