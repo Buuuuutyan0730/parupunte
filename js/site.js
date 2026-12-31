@@ -39,7 +39,7 @@ const ORDER = { t: 0, r: 1, e: 2 };
 /* その日の予定。お休みなら null、まだ決まっていなければ空の配列 */
 function eventsOn(k) {
   const day = toDate(k).getDay(), U = SITE.undecided;
-  const toEvent = x => ({ event: x.event, kind: kindOf(x.event), start: x.start, end: x.end });
+  const toEvent = x => ({ event: x.event, kind: kindOf(x.event), start: x.start, end: x.end, photo: x.photo });
   const sp = SITE.special.filter(x => x.date === k);
   if (sp.some(x => x.only)) return sp.map(toEvent);
   if (U && k >= U.from && k <= U.to) return [];
@@ -266,7 +266,7 @@ function paintToday() {
   $$('[data-n=today]').forEach(e => { e.textContent = jp(TODAY); });
   const last = (all || []).filter(e => e.kind === 't' && e.end).map(e => e.end).sort().pop();
   $$('[data-n=uke]').forEach(e => { e.innerHTML = last ? `※トーナメントの<wbr>受付は<wbr>${last}までです` : ''; });
-  const picture = e => e.event === 'ring' ? 'img/game-rental.webp' : e.event === 'nomi' ? 'img/illust/nomi-250.svg' : `img/illust/${T[e.event].todayImage}.svg`;
+  const picture = e => e.photo ? e.photo : e.event === 'ring' ? 'img/game-rental.webp' : e.event === 'nomi' ? 'img/illust/nomi-250.svg' : `img/illust/${T[e.event].todayImage}.svg`;
   const text = e => e.event === 'freeroll' ? `参加費無料で<wbr>遊べる<wbr>トーナメント。<wbr>受付は<wbr>${e.end}まで<br>※入場料・ドリンク代は<wbr>別途かかります`
     : e.kind === 't' ? T[e.event].about + (e.end ? `<br>受付は<wbr>${e.end}まで` : '')
       : e.kind === 'r' ? '入退場は<wbr>自由です。<wbr>帰りたい<wbr>ときに<wbr>帰れます。' : `土曜日限定。<wbr>90分${yen(P.alcoholPlan)}円`;

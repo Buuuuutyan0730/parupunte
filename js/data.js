@@ -41,7 +41,8 @@ const SITE = {
 
   /* 毎週の予定
      event … 下の tournaments の名前。ring はリングゲーム、nomi はアルコール飲み放題
-     days  … 開催する曜日 */
+     days  … 開催する曜日
+     photo … トップの「今日の予定」に出す写真（例 photo: 'img/chips.webp'）。書かなければ、いつもの絵が出ます */
   weekly: [
     { event: 'freeroll', days: [1, 2, 4], start: '18:00', end: '20:00' },
     { event: 'freeroll', days: [0, 6], start: '15:00', end: '17:00' },
@@ -62,7 +63,8 @@ const SITE = {
   ],
 
   /* その日だけの予定（毎週の予定に足します）
-     only: true にすると、その日は毎週の予定を出さず、これだけにします */
+     only: true にすると、その日は毎週の予定を出さず、これだけにします
+     photo も、毎週の予定と同じように書けます */
   special: [
     { date: '2026-12-26', event: 'tag', start: '18:30', end: '21:10' },
     { date: '2026-12-30', event: 'jumbo', start: '特別営業', end: '', only: true },
