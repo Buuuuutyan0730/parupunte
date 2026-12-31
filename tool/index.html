@@ -1118,6 +1118,25 @@
   .st-shot i > * { display: block; width: 100%; height: 100%; object-fit: cover; }
   .st-list .st-row { position: relative; padding-right: 84px; min-height: 62px; }
   .st-list .st-row img { position: absolute; right: 10px; top: 50%; width: 64px; height: 43px; margin-top: -21.5px; border-radius: 6px; object-fit: cover; }
+  .st-pick { height: 440px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 134px; gap: 8px; }
+  .st-tile { padding: 0 8px 8px; border: 2px solid var(--line-2); border-radius: 12px; background: #FFFFFF; color: var(--ink); overflow: hidden; text-align: left; }
+  .st-tile img { display: block; width: calc(100% + 16px); height: 66px; margin: 0 -8px 6px; object-fit: cover; }
+  .st-tile b { display: block; font-size: 13px; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .st-tile span { font-size: 12px; font-weight: 700; color: var(--muted); }
+  .st-tile.on { border-color: var(--felt); background: var(--felt); color: #FFFFFF; box-shadow: 0 6px 16px rgba(107, 63, 224, .3); }
+  .st-tile.on span { color: #FFFFFF; }
+  .st-tile.new { padding: 0; border-style: dashed; text-align: center; font-size: 13px; font-weight: 700; color: var(--felt); }
+  .st-tile.new b { font-size: 24px; }
+  .st-now { display: flex; gap: 14px; align-items: center; margin-bottom: 8px; }
+  .st-now img { flex: none; width: 168px; height: 108px; border-radius: 10px; object-fit: cover; }
+  .st-now p { margin: 0 0 10px; font-size: 13px; line-height: 1.6; }
+  .st-tpls { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: max-content; gap: 12px !important; }
+  .st-card { display: flex; flex-direction: column; padding: 0 12px 12px; border: 2px solid var(--line); border-radius: 12px; background: #FFFFFF; color: var(--ink); text-align: left; overflow: hidden; }
+  .st-card:hover { border-color: var(--felt); }
+  .st-card img { width: calc(100% + 24px); height: 104px; margin: 0 -12px 10px; object-fit: cover; }
+  .st-card span { font-size: 12px; line-height: 1.55; font-weight: 700; color: var(--muted); }
+  .st-card .k { padding-left: 8px; border-left: 4px solid var(--c); line-height: 1.3; }
+  .st-card b { margin: 5px 0 3px; font-size: 15px; line-height: 1.4; }
   .st-pics { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; max-height: 132px; padding: 2px; overflow-y: auto; }
   .st-pic { position: relative; height: 60px; padding: 0; border: 2px solid var(--line-2); border-radius: 8px; background: #FFFFFF; overflow: hidden; }
   .st-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -4680,19 +4699,24 @@
      ===================================================================== */
   const ST_KINDS = [['tour', 'トーナメント', '#E8701E'], ['ring', 'リングゲーム', '#8B6CF6'], ['event', 'イベント', '#C98A00'], ['rent', '貸切', '#2FA66F']];
   const stKind = (k) => ST_KINDS.find(([x]) => x === k);
-  // wd＝毎週の曜日（0＝日曜）／date＝その日だけ
-  const ST_SAMPLE = [
-    { kind: 'tour', name: 'フリーロール 15K', wd: [1, 2, 4], start: '18:00', end: '20:00', desc: '参加費無料のトーナメントです。' },
-    { kind: 'tour', name: 'フリーロール 15K', wd: [0, 6], start: '15:00', end: '17:00', desc: '参加費無料のトーナメントです。' },
-    { kind: 'tour', name: 'ラ・ジーン 50K', wd: [5], start: '18:00', end: '21:10', desc: '' },
-    { kind: 'rent', name: '1卓貸切', date: '2026-12-26', start: '18:00', end: '20:00', desc: 'ほかの2卓はいつもどおり遊べます。' },
-    { kind: 'tour', name: 'タッグトーナメント', date: '2026-12-26', start: '18:30', end: '21:10', desc: '2人1組で参加するトーナメントです。' },
-    { kind: 'tour', name: 'ビオランテ 80K', wd: [0], start: '18:30', end: '21:10', desc: '' },
-    { kind: 'tour', name: '年末ジャンボ', date: '2026-12-30', start: '', end: '', desc: '' },
-    { kind: 'event', name: 'アルコール飲み放題', wd: [6], start: '', end: '', desc: '90分1,000円' },
-    { kind: 'ring', name: 'リングゲーム', wd: [1, 2, 4, 5], start: '18:00', end: '24:00', desc: '' },
-    { kind: 'ring', name: 'リングゲーム', wd: [0, 6], start: '15:00', end: '24:00', desc: '' },
+  /* よく使う予定：先に作っておき、カレンダーでは選ぶだけにする
+     wk＝平日の時間、we＝土日の時間（[開始, 終了]。空なら未定） */
+  const ST_TPL = [
+    { id: 'freeroll', kind: 'tour', name: 'フリーロール 15K', wk: ['18:00', '20:00'], we: ['15:00', '17:00'], desc: '参加費無料のトーナメントです。' },
+    { id: 'lajin', kind: 'tour', name: 'ラ・ジーン 50K', wk: ['18:00', '21:10'], we: ['18:00', '21:10'], desc: '' },
+    { id: 'biollante', kind: 'tour', name: 'ビオランテ 80K', wk: ['18:30', '21:10'], we: ['18:30', '21:10'], desc: '' },
+    { id: 'tag', kind: 'tour', name: 'タッグトーナメント', wk: ['18:30', '21:10'], we: ['18:30', '21:10'], desc: '2人1組で参加するトーナメントです。' },
+    { id: 'jumbo', kind: 'tour', name: '年末ジャンボ', wk: ['', ''], we: ['', ''], desc: '' },
+    { id: 'ring', kind: 'ring', name: 'リングゲーム', wk: ['18:00', '24:00'], we: ['15:00', '24:00'], desc: '' },
+    { id: 'nomi', kind: 'event', name: 'アルコール飲み放題', wk: ['', ''], we: ['', ''], desc: '90分1,000円' },
+    { id: 'kashi', kind: 'rent', name: '1卓貸切', wk: ['18:00', '20:00'], we: ['18:00', '20:00'], desc: 'ほかの2卓はいつもどおり遊べます。' },
   ];
+  // カレンダーに入っている予定。t＝よく使う予定／wd＝毎週の曜日（0＝日曜）／date＝その日だけ／skip＝毎週のうち休む日／time＝その予定だけの時間
+  let stCal = [
+    { t: 'freeroll', wd: [0, 1, 2, 4, 6] }, { t: 'lajin', wd: [5] }, { t: 'kashi', date: '2026-12-26' }, { t: 'tag', date: '2026-12-26' },
+    { t: 'biollante', wd: [0] }, { t: 'jumbo', date: '2026-12-30' }, { t: 'nomi', wd: [6] }, { t: 'ring', wd: [0, 1, 2, 4, 5, 6] },
+  ];
+  const stHoliday = new Set(), stWork = new Set(); // 休みにした日／定休日だけど開ける日
   let stDev = 'sp';
   const stNow = {}; // 「写真」で変えたもの。鍵は「場所」か「場所-sp / 場所-pc」
   /* 予定に付ける写真。用意してあるもの（mine に、手持ちから入れたものが加わる） */
@@ -4707,17 +4731,23 @@
   const stPic = (e) => {
     if (e.pic) return e.pic;
     const hit = ['フリーロール', 'ラ・ジーン', 'ビオランテ', 'タッグ', '年末ジャンボ'].find((n) => (e.name || '').includes(n));
-    return e.kind === 'ring' ? stNow['top-ring'] || picOf('ポーカー卓の写真') : picOf(e.kind === 'tour' ? hit || 'トロフィー' : e.kind === 'rent' ? '貸切の卓' : /お酒|アルコール|ドリンク/.test(e.name) ? 'お酒' : 'チップ');
+    return e.kind === 'ring' ? picOf('ポーカー卓の写真') : picOf(e.kind === 'tour' ? hit || 'トロフィー' : e.kind === 'rent' ? '貸切の卓' : /お酒|アルコール|ドリンク/.test(e.name) ? 'お酒' : 'チップ');
   };
   const wdOf = (ds) => { const [y, m, d] = ds.split('-').map(Number); return new Date(y, m - 1, d).getDay(); };
-  const stEvents = (ds) => ST_SAMPLE.filter((e) => (e.date ? e.date === ds : e.wd.includes(wdOf(ds))));
-  const stClosed = (ds) => wdOf(ds) === 3 && !stEvents(ds).length;
+  const tplOf = (id) => ST_TPL.find((t) => t.id === id);
+  const tplTime = (t, ds) => ([0, 6].includes(wdOf(ds)) ? t.we : t.wk);
+  const stEvents = (ds) => (stHoliday.has(ds) ? [] : stCal.filter((c) => (c.date ? c.date === ds : c.wd.includes(wdOf(ds)) && !(c.skip || []).includes(ds))).map((c) => {
+    const t = tplOf(c.t), [start, end] = c.time || tplTime(t, ds);
+    return { ...t, start, end, date: c.date, cal: c };
+  }));
+  const stClosed = (ds) => stHoliday.has(ds) || (wdOf(ds) === 3 && !stWork.has(ds) && !stEvents(ds).length);
   const stTime = (e) => (e.start ? `${e.start}–${e.end}` : '時間は未定');
   const stMock = () => toast('見本のため、保存はされません');
+  const stDone = (what) => { renderSite(); toast(`${what}（見本のため、画面を閉じると元に戻ります）`); };
   let stSel = bizDateOf(), stYm = stSel.slice(0, 7);
 
   let stTab = 'plan';
-  const stTabs = () => [['plan', '予定'], ['news', 'お知らせ'], ['photo', '写真']].map(([k, l]) => `<button type="button" class="seg-btn ${stTab === k ? 'active' : ''}" aria-pressed="${stTab === k}" data-st="${k}">${l}</button>`).join('');
+  const stTabs = () => [['plan', '予定'], ['tpl', 'よく使う予定'], ['news', 'お知らせ'], ['photo', '写真']].map(([k, l]) => `<button type="button" class="seg-btn ${stTab === k ? 'active' : ''}" aria-pressed="${stTab === k}" data-st="${k}">${l}</button>`).join('');
   const ST_OPEN = '<button type="button" class="btn-outline" id="stOpen" style="height:42px;padding:0 18px;margin-bottom:12px;">サイトで確認</button>';
   const bindSiteHead = (el) => {
     el.querySelectorAll('[data-st]').forEach((b) => b.addEventListener('click', () => { stTab = b.dataset.st; renderSite(); }));
@@ -4821,7 +4851,6 @@
       { id: 'top-video', name: '一番上の動画', sp: [0.4418, 0.0, 5.36, 100.0, 89.29, '50% 50%'], pc: [1.4286, 0.0, 0.0, 81.67, 89.29, '50% 50%'], split: true, video: true },
       { id: 'top-notice', name: '一番上のお知らせの写真', sp: [0.75, 3.08, 41.15, 25.64, 17.69, '40% 60%'], pc: [1.5979, 83.61, 45.33, 5.0, 9.33, '40% 60%'] },
       { id: 'top-first', name: '「今夜、遊んでみませんか」の写真', sp: [0.75, 6.15, 30.38, 87.69, 39.23, '50% 11%'], pc: [1.5979, 52.92, 25.56, 41.67, 48.89, '50% 6%'] },
-      { id: 'top-ring', name: '今日の予定の「リングゲーム」', sp: [0.75, 76.41, 33.98, 23.59, 32.05, '50% 50%'], pc: [1.5979, 35.42, 35.19, 27.78, 29.63, '50% 50%'] },
       { id: 'top-about', name: 'ABOUTの背景', sp: [0.5906, 0.0, 5.36, 100.0, 89.29, '50% 100%'], pc: [1.5979, 0.0, 16.67, 50.0, 66.67, '50% 33%'] },
       { id: 'top-access1', name: 'ACCESSの「1階の魚民が目印」', sp: [0.75, 6.15, 27.31, 42.31, 45.38, '50% 9%'], pc: [1.5979, 51.53, 23.89, 43.06, 52.22, '30% 30%'], split: true },
       { id: 'top-access2', name: 'ACCESSの「お店は6階です」', sp: [0.75, 51.54, 27.31, 42.31, 45.38, '50% 0%'], pc: [1.5979, 51.53, 38.11, 43.06, 23.78, '62% 50%'], split: true },
@@ -4851,7 +4880,7 @@
       return `
           <div class="st-photo">
             <div class="st-shot"><div style="aspect-ratio:${ar};${ar < 1.55 ? 'height:100%' : 'width:100%'}"><img src="shots/${x.id}-${stDev}.webp" alt=""><i style="left:${l}%;top:${t}%;width:${w}%;height:${h}%">${media}</i></div></div>
-            <div class="st-cap"><b>${x.name}</b><span>${x.id === 'top-ring' ? '予定で写真を選ばないときに出ます' : x.split ? (stDev === 'sp' ? 'スマホだけに出ます' : 'PCだけに出ます') : 'スマホとPCの両方に出ます'}</span></div>
+            <div class="st-cap"><b>${x.name}</b><span>${x.split ? (stDev === 'sp' ? 'スマホだけに出ます' : 'PCだけに出ます') : 'スマホとPCの両方に出ます'}</span></div>
             <div class="st-btns"><button type="button" class="btn-outline" data-pc="${x.id}">${word}を変更</button><button type="button" class="btn-outline" data-pr="${x.id}" ${now ? '' : 'disabled'}>元に戻す</button></div>
           </div>`;
     };
@@ -4869,23 +4898,32 @@
     el.querySelectorAll('[data-pr]').forEach((b) => b.addEventListener('click', () => { delete stNow[stKey(find(b.dataset.pr))]; renderSite(); stMock(); }));
   }
 
-  // 毎週の予定：この日だけか、毎週分の全部か
-  function askWeekly(del) {
-    const w = del ? '削除する' : '変える';
+  // 毎週の予定：この日だけか、その曜日の分を全部か
+  function askWeekly(del, done) {
+    const day = `${WD[wdOf(stSel)]}曜日`;
     openModal({
-      title: '毎週の予定です',
+      title: `毎週${day}の予定です`,
       wide: true,
       body: `<div style="font-size:15px;">${del ? 'どの予定を削除しますか？' : 'どの予定を変えますか？'}</div>`,
-      foot: `<button type="button" class="btn-outline" id="mNo">キャンセル</button><button type="button" class="btn-outline" id="mOne" style="flex:1;width:auto;">この日だけ${w}</button><button type="button" class="${del ? 'btn-danger' : 'btn-felt'}" id="mYes">毎週分を全部${w}</button>`,
+      foot: `<button type="button" class="btn-outline" id="mNo">キャンセル</button><button type="button" class="btn-outline" id="mOne" style="flex:1;width:auto;">この日だけ</button><button type="button" class="${del ? 'btn-danger' : 'btn-felt'}" id="mYes">毎週${day}すべて</button>`,
     });
     document.getElementById('mNo').addEventListener('click', closeModal);
-    ['mOne', 'mYes'].forEach((id) => document.getElementById(id).addEventListener('click', () => { closeModal(); stMock(); }));
+    document.getElementById('mOne').addEventListener('click', () => { closeModal(); done(true); });
+    document.getElementById('mYes').addEventListener('click', () => { closeModal(); done(false); });
+  }
+  // カレンダーから外す。one＝その日だけ
+  function stRemove(c, one) {
+    if (c.date) { stCal = stCal.filter((x) => x !== c); return; }
+    if (one) { c.skip = [...(c.skip || []), stSel]; return; }
+    c.wd = c.wd.filter((w) => w !== wdOf(stSel));
+    if (!c.wd.length) stCal = stCal.filter((x) => x !== c);
   }
 
   function renderSite() {
     const el = document.getElementById('siteContent');
     if (stTab === 'news') { renderSiteNews(el); return; }
     if (stTab === 'photo') { renderSitePhotos(el); return; }
+    if (stTab === 'tpl') { renderSiteTpl(el); return; }
     const [y, m] = stYm.split('-').map(Number);
     const first = new Date(y, m - 1, 1).getDay(), last = new Date(y, m, 0).getDate(), today = bizDateOf();
     const cells = [...Array(Math.ceil((first + last) / 7) * 7)].map((_, i) => {
@@ -4909,54 +4947,136 @@
         </div>
         <div class="panel set-panel">
           <div class="set-h"><span>${fmtJpDate(stSel)}</span></div>
-          <div class="st-list scroll-box">${off ? '<div class="empty">この日は休みです</div>' : ev.map((e) => `<button type="button" class="st-row" style="--c:${stKind(e.kind)[2]}" data-se="${ST_SAMPLE.indexOf(e)}"><img src="${stPic(e)}" alt=""><b>${esc(e.name)}</b><span>${stTime(e)}　${e.date ? 'この日だけ' : '毎週'}</span></button>`).join('') || '<div class="empty">予定はありません</div>'}</div>
+          <div class="st-list scroll-box">${off ? '<div class="empty">この日は休みです</div>' : ev.map((e, i) => `<button type="button" class="st-row" style="--c:${stKind(e.kind)[2]}" data-se="${i}"><img src="${stPic(e)}" alt=""><b>${esc(e.name)}</b><span>${stTime(e)}　${e.date ? 'この日だけ' : '毎週'}</span></button>`).join('') || '<div class="empty">予定はありません</div>'}</div>
           ${off ? '<button type="button" class="btn-dashed" id="stOffX">休みを取り消す</button>' : '<button type="button" class="btn-dashed" id="stAdd">＋ 予定を追加</button><button type="button" class="btn-outline" id="stOff" style="height:44px;">この日を休みにする</button>'}
         </div>
       </div>`;
     const on = (sel, fn) => el.querySelectorAll(sel).forEach((b) => b.addEventListener('click', () => fn(b)));
     on('[data-sd]', (b) => { stSel = b.dataset.sd; renderSite(); });
     on('[data-sm]', (b) => { const d = new Date(y, m - 1 + +b.dataset.sm, 1); stYm = ymd(d).slice(0, 7); stSel = bizDateOf().startsWith(stYm) ? bizDateOf() : `${stYm}-01`; renderSite(); });
-    on('[data-se]', (b) => openSiteEventModal(ST_SAMPLE[+b.dataset.se]));
-    on('#stAdd', () => openSiteEventModal(null));
-    on('#stOff,#stOffX', stMock);
+    on('[data-se]', (b) => openSiteEventModal(ev[+b.dataset.se]));
+    on('#stAdd', () => openSitePicker());
+    on('#stOff', () => { stHoliday.add(stSel); stWork.delete(stSel); stDone('休みにしました'); });
+    on('#stOffX', () => { if (stHoliday.has(stSel)) stHoliday.delete(stSel); if (stClosed(stSel)) stWork.add(stSel); stDone('休みを取り消しました'); });
     bindSiteHead(el);
   }
 
-  function openSiteEventModal(src) {
-    const e = src ? { ...src } : { kind: 'tour', name: '', date: stSel, start: '', end: '', desc: '' };
-    let rep = e.date ? 'once' : 'week';
-    const draw = () => {
-      const tour = e.kind === 'tour';
-      const names = CONFIG.tournaments.map((t) => t.name);
-      if (tour && e.name && !names.includes(e.name)) names.push(e.name);
-      const lbl = (t) => `<span class="st-lbl">${t}</span>`;
-      const seg = (k, list, v) => list.map(([a, b]) => `<button type="button" class="seg-btn ${a === v ? 'active' : ''}" aria-pressed="${a === v}" data-${k}="${a}">${b}</button>`).join('');
+  const stLbl = (t) => `<span class="st-lbl">${t}</span>`;
+  const stSeg = (k, list, v) => list.map(([a, b]) => `<button type="button" class="seg-btn ${a === v ? 'active' : ''}" aria-pressed="${a === v}" data-${k}="${a}">${b}</button>`).join('');
+  const stTimeRow = (label, id, [s, e]) => `<div class="set-row">${stLbl(label)}<input type="text" class="set-txt" id="${id}S" aria-label="${label}の開始" maxlength="5" placeholder="18:00" value="${esc(s)}"><span style="flex:none;font-weight:700;">〜</span><input type="text" class="set-txt" id="${id}E" aria-label="${label}の終了" maxlength="5" placeholder="24:00" value="${esc(e)}"></div>`;
+  const stTimeGet = (id) => [`${id}S`, `${id}E`].map((x) => document.getElementById(x).value.trim());
+  const stTimeOk = (...list) => { const ok = list.flat().every((x) => !x || /^\d{1,2}:\d{2}$/.test(x)); if (!ok) toast('時間は 18:00 のように入力してください'); return ok; };
+
+  /* 予定を追加：作っておいた予定から選ぶだけ */
+  function openSitePicker(sel = [], rep = 'once') {
+    const have = stEvents(stSel).map((e) => e.id);
+    const draw = (y = 0) => {
       openModal({
-        title: src ? '予定を変更' : '予定を追加',
+        title: '予定を追加',
         sub: fmtJpDate(stSel),
+        wide: 'g',
+        body: `
+          <div class="st-pick scroll-box">${ST_TPL.map((t) => { const [start, end] = tplTime(t, stSel), on = sel.includes(t.id), was = have.includes(t.id); return `<button type="button" class="st-tile ${on ? 'on' : ''}" data-tpl="${t.id}" aria-pressed="${on}" ${was ? 'disabled' : ''}><img src="${stPic(t)}" alt=""><b>${esc(t.name)}</b><span>${was ? '追加済み' : stTime({ start, end })}</span></button>`; }).join('')}<button type="button" class="st-tile new" id="stNew"><b>＋</b>新しく作る</button></div>
+          <div class="set-row" style="margin-top:10px;">${stLbl('繰り返し')}${stSeg('sr', [['once', 'この日だけ'], ['week', `毎週${WD[wdOf(stSel)]}曜日`]], rep)}</div>`,
+        foot: `<button type="button" class="btn-outline" id="mNo">キャンセル</button><button type="button" class="btn-felt" id="mYes" ${sel.length ? '' : 'disabled'}>追加</button>`,
+      });
+      const box = modalBody.querySelector('.st-pick');
+      box.scrollTop = y;
+      box.querySelectorAll('[data-tpl]').forEach((b) => b.addEventListener('click', () => { const id = b.dataset.tpl; sel = sel.includes(id) ? sel.filter((x) => x !== id) : [...sel, id]; draw(box.scrollTop); }));
+      modalBody.querySelectorAll('[data-sr]').forEach((b) => b.addEventListener('click', () => { rep = b.dataset.sr; draw(box.scrollTop); }));
+      document.getElementById('stNew').addEventListener('click', () => openTplModal(null, (t) => openSitePicker(t ? [...sel, t.id] : sel, rep)));
+      document.getElementById('mNo').addEventListener('click', closeModal);
+      document.getElementById('mYes').addEventListener('click', () => {
+        sel.forEach((t) => stCal.push(rep === 'week' ? { t, wd: [wdOf(stSel)] } : { t, date: stSel }));
+        closeModal(); stDone('追加しました');
+      });
+    };
+    draw();
+  }
+
+  /* カレンダーに入っている予定：その日の時間を変える、外す */
+  function openSiteEventModal(e) {
+    openModal({
+      title: e.name,
+      sub: `${fmtJpDate(stSel)}　${e.date ? 'この日だけ' : `毎週${WD[wdOf(stSel)]}曜日`}`,
+      wide: true,
+      headRight: '<button type="button" class="btn-outline" id="stDel" style="height:38px;padding:0 14px;color:#D92D3A;">削除する</button>',
+      body: `
+        <div class="st-now"><img src="${stPic(e)}" alt=""><div>${e.desc ? `<p>${esc(e.desc)}</p>` : ''}<button type="button" class="btn-outline" id="stTpl" style="height:40px;padding:0 16px;">名前・説明・写真を変更</button></div></div>
+        ${stTimeRow(e.kind === 'tour' ? '受付時間' : '時間', 'ev', [e.start, e.end])}`,
+      foot: '<button type="button" class="btn-outline" id="mNo">キャンセル</button><button type="button" class="btn-felt" id="mYes">保存</button>',
+    });
+    document.getElementById('mNo').addEventListener('click', closeModal);
+    document.getElementById('stTpl').addEventListener('click', () => openTplModal(tplOf(e.id)));
+    document.getElementById('stDel').addEventListener('click', () => {
+      const go = (one) => { stRemove(e.cal, one); stDone('削除しました'); };
+      if (e.date) { closeModal(); go(true); } else askWeekly(true, go);
+    });
+    document.getElementById('mYes').addEventListener('click', () => {
+      const time = stTimeGet('ev');
+      if (!stTimeOk(time)) return;
+      if (time[0] === e.start && time[1] === e.end) { closeModal(); return; }
+      if (e.date) { e.cal.time = time; closeModal(); stDone('保存しました'); return; }
+      askWeekly(false, (one) => { stRemove(e.cal, one); stCal.push(one ? { t: e.id, date: stSel, time } : { t: e.id, wd: [wdOf(stSel)], skip: e.cal.skip, time }); stDone('保存しました'); });
+    });
+  }
+
+  /* よく使う予定を作る・変える。back＝終わったあとに戻る画面 */
+  function openTplModal(src, back) {
+    const e = src ? { ...src } : { id: uid('p'), kind: 'tour', name: '', wk: ['', ''], we: ['', ''], desc: '' };
+    const end = (t) => { if (back) back(t); else closeModal(); };
+    const draw = () => {
+      const tour = e.kind === 'tour', names = CONFIG.tournaments.map((t) => t.name);
+      if (tour && e.name && !names.includes(e.name)) names.push(e.name);
+      openModal({
+        title: src ? 'よく使う予定を変更' : 'よく使う予定を作る',
         wide: true,
         headRight: src ? '<button type="button" class="btn-outline" id="stDel" style="height:38px;padding:0 14px;color:#D92D3A;">削除する</button>' : '',
         body: `
-          <div class="set-row">${lbl('種類')}${seg('sk', ST_KINDS, e.kind)}</div>
-          <div class="set-row">${lbl('名前')}${tour ? `<select id="stName" aria-label="名前">${e.name ? '' : '<option value="" hidden>選んでください</option>'}${names.map((n) => `<option ${n === e.name ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>` : `<input type="text" class="set-txt" id="stName" aria-label="名前" maxlength="20" value="${esc(e.name)}">`}</div>
-          <div class="set-row">${lbl('開始')}<input type="text" class="set-txt" id="stStart" aria-label="開始" maxlength="5" placeholder="18:00" value="${e.start}"><span class="st-lbl" style="text-align:right;">${tour ? '受付終了' : '終了'}</span><input type="text" class="set-txt" id="stEnd" aria-label="${tour ? '受付終了' : '終了'}" maxlength="5" placeholder="${tour ? '20:00' : '24:00'}" value="${e.end}"></div>
-          <div class="set-row" style="align-items:flex-start;">${lbl('説明')}<textarea class="st-area" id="stDesc" aria-label="説明" maxlength="100">${esc(e.desc)}</textarea></div>
-          <div class="set-row" style="align-items:flex-start;">${lbl('写真')}<div class="st-pics" role="group" aria-label="写真"><button type="button" class="st-pic add" data-padd><b>＋</b>写真を<br>入れる</button>${[...stMine, ...ST_PICS].map((p) => `<button type="button" class="st-pic" data-pic="${p.src}" aria-pressed="${p.src === stPic(e)}" aria-label="${p.name}" title="${p.name}"><img src="${p.src}" alt=""></button>`).join('')}</div></div>
-          <div class="set-row">${lbl('繰り返し')}${seg('sr', [['once', 'この日だけ'], ['week', `毎週${WD[wdOf(stSel)]}曜日`]], rep)}</div>`,
-        foot: '<button type="button" class="btn-outline" id="mNo">キャンセル</button><button type="button" class="btn-felt" id="mYes">保存</button>',
+          <div class="set-row">${stLbl('種類')}${stSeg('sk', ST_KINDS, e.kind)}</div>
+          <div class="set-row">${stLbl('名前')}${tour ? `<select id="stName" aria-label="名前">${e.name ? '' : '<option value="" hidden>選んでください</option>'}${names.map((n) => `<option ${n === e.name ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>` : `<input type="text" class="set-txt" id="stName" aria-label="名前" maxlength="20" value="${esc(e.name)}">`}</div>
+          ${stTimeRow(tour ? '平日の受付' : '平日の時間', 'wk', e.wk)}
+          ${stTimeRow(tour ? '土日の受付' : '土日の時間', 'we', e.we)}
+          <div class="set-row" style="align-items:flex-start;">${stLbl('説明')}<textarea class="st-area" id="stDesc" aria-label="説明" maxlength="100" style="height:64px;">${esc(e.desc)}</textarea></div>
+          <div class="set-row" style="align-items:flex-start;">${stLbl('写真')}<div class="st-pics" role="group" aria-label="写真"><button type="button" class="st-pic add" data-padd><b>＋</b>写真を<br>入れる</button>${[...stMine, ...ST_PICS].map((p) => `<button type="button" class="st-pic" data-pic="${p.src}" aria-pressed="${p.src === stPic(e)}" aria-label="${esc(p.name)}" title="${esc(p.name)}"><img src="${p.src}" alt=""></button>`).join('')}</div></div>`,
+        foot: `<button type="button" class="btn-outline" id="mNo">${back ? '戻る' : 'キャンセル'}</button><button type="button" class="btn-felt" id="mYes">保存</button>`,
       });
-      const keep = () => { e.name = document.getElementById('stName').value; e.start = document.getElementById('stStart').value; e.end = document.getElementById('stEnd').value; e.desc = document.getElementById('stDesc').value; };
-      modalBody.querySelectorAll('[data-sk]').forEach((b) => b.addEventListener('click', () => { keep(); if (b.dataset.sk !== e.kind) { e.kind = b.dataset.sk; e.name = e.kind === 'ring' ? 'リングゲーム' : ''; } draw(); }));
+      const keep = () => { e.name = document.getElementById('stName').value.trim(); e.wk = stTimeGet('wk'); e.we = stTimeGet('we'); e.desc = document.getElementById('stDesc').value; };
       const redraw = (fn) => { const y = modalBody.scrollTop; keep(); fn(); draw(); modalBody.scrollTop = y; };
+      modalBody.querySelectorAll('[data-sk]').forEach((b) => b.addEventListener('click', () => redraw(() => { if (b.dataset.sk !== e.kind) { e.kind = b.dataset.sk; e.name = e.kind === 'ring' ? 'リングゲーム' : ''; } })));
       modalBody.querySelectorAll('[data-pic]').forEach((b) => b.addEventListener('click', () => redraw(() => { e.pic = b.dataset.pic; })));
       modalBody.querySelector('[data-padd]').addEventListener('click', () => pickFile('image/*', (u, f) => redraw(() => { stMine.unshift({ name: f.name, src: u }); e.pic = u; })));
-      if (e.kind === 'tour') document.getElementById('stName').addEventListener('change', () => redraw(() => {}));
-      modalBody.querySelectorAll('[data-sr]').forEach((b) => b.addEventListener('click', () => { keep(); rep = b.dataset.sr; draw(); }));
-      document.getElementById('mNo').addEventListener('click', closeModal);
-      document.getElementById('mYes').addEventListener('click', () => { if (src && src.wd) askWeekly(false); else { closeModal(); stMock(); } });
-      if (src) document.getElementById('stDel').addEventListener('click', () => { if (src.wd) askWeekly(true); else confirmDelete(e.name, '', stMock); });
+      if (tour) document.getElementById('stName').addEventListener('change', () => redraw(() => {}));
+      document.getElementById('mNo').addEventListener('click', () => end(null));
+      document.getElementById('mYes').addEventListener('click', () => {
+        keep();
+        if (!e.name) { toast(tour ? '名前を選んでください' : '名前を入力してください'); return; }
+        if (!stTimeOk(e.wk, e.we)) return;
+        if (src) Object.assign(src, e); else ST_TPL.push(e);
+        end(e); stDone('保存しました');
+      });
+      if (src) document.getElementById('stDel').addEventListener('click', () => confirmDelete(e.name, stCal.some((c) => c.t === e.id) ? 'カレンダーに入っている予定も、すべて消えます。' : '', () => { ST_TPL.splice(ST_TPL.indexOf(src), 1); stCal = stCal.filter((c) => c.t !== e.id); stDone('削除しました'); }));
     };
     draw();
+  }
+
+  /* よく使う予定の一覧 */
+  function renderSiteTpl(el) {
+    const when = (t) => {
+      const L = stCal.filter((c) => c.t === t.id), wd = [...new Set(L.flatMap((c) => c.wd || []))].sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7));
+      return wd.length ? `毎週 ${wd.map((w) => WD[w]).join('・')}` : '';
+    };
+    const time = (t) => { const [a, b] = [t.wk, t.we].map(([start, end]) => stTime({ start, end })); return a === b ? a : `平日 ${a}<br>土日 ${b}`; };
+    el.innerHTML = `
+      <div class="st-head"><div class="set-tabs">${stTabs()}</div>${ST_OPEN}</div>
+      <div class="panel set-panel">
+        <div class="set-h"><span>よく使う予定</span></div>
+        <div class="set-list scroll-box st-tpls">${ST_TPL.map((t, i) => `<button type="button" class="st-card" style="--c:${stKind(t.kind)[2]}" data-ti="${i}"><img src="${stPic(t)}" alt=""><span class="k">${stKind(t.kind)[1]}</span><b>${esc(t.name)}</b><span>${time(t)}</span><span>${when(t)}</span></button>`).join('')}</div>
+        <button type="button" class="btn-dashed" id="stTplNew" style="margin-top:10px;">＋ よく使う予定を作る</button>
+      </div>`;
+    bindSiteHead(el);
+    el.querySelectorAll('[data-ti]').forEach((b) => b.addEventListener('click', () => openTplModal(ST_TPL[+b.dataset.ti])));
+    el.querySelector('#stTplNew').addEventListener('click', () => openTplModal(null));
   }
 
   function confirmDelete(name, note, done) {
