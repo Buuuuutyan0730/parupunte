@@ -47,6 +47,8 @@ function eventsOn(k) {
   const list = [...SITE.weekly.filter(x => x.days.includes(day)), ...sp].map(toEvent);
   return list.sort((a, b) => ORDER[a.kind] - ORDER[b.kind] || a.start.localeCompare(b.start));
 }
+/* お休みの日の呼び方（毎週の定休日か、それ以外のお休みか） */
+const restName = k => (toDate(k).getDay() === SITE.hours.closed ? '定休日' : 'お休み');
 /* 次に営業している日（1年先まで探す） */
 const openDay = k => { for (let i = 0; i < 366 && !eventsOn(k); i++) k = plus(k, 1); return k; };
 const days = Array.from({ length: 14 }, (_, i) => plus(TODAY, i));
@@ -114,7 +116,7 @@ function openCalendar(title, now, onPick, onCancel) {
     const k = toKey(new Date(first.getFullYear(), first.getMonth(), i)), list = eventsOn(k), off = k < TODAY || !list;
     const marks = off ? (list ? '' : '<small style="font:400 10px Murecho">休</small>')
       : [...new Set(list.map(x => x.kind))].filter(x => x !== 'r').map(x => `<u style="background:${MARK[x]}"></u>`).join('');
-    cells += `<button type="button" data-d="${k}" ${off ? 'disabled' : ''} aria-pressed="${k === now}" aria-label="${jp(k)}${list ? '' : ' 定休日'}">${i}<i>${marks}</i></button>`;
+    cells += `<button type="button" data-d="${k}" ${off ? 'disabled' : ''} aria-pressed="${k === now}" aria-label="${jp(k)}${list ? '' : ' ' + restName(k)}">${i}<i>${marks}</i></button>`;
   }
   openDialog(title, `<div class="cm"><button type="button" class="ar" data-cm="-1" aria-label="前の月" ${month ? '' : 'disabled'}>‹</button><span>${first.getFullYear()}年${first.getMonth() + 1}月</span><button type="button" class="ar" data-cm="1" aria-label="次の月" ${month ? 'disabled' : ''}>›</button></div><div class="cal" style="min-height:374px;align-content:start">${cells}</div><div class="lg"><span><u style="background:${MARK.t}"></u>トーナメント</span><span><u style="background:${MARK.e}"></u>お得な日</span><span>休　定休日</span></div>`,
     [[onCancel ? '戻る' : '閉じる', '', onCancel]]);
@@ -272,7 +274,7 @@ function paintToday() {
       : e.kind === 'r' ? '入退場は<wbr>自由です。<wbr>帰りたい<wbr>ときに<wbr>帰れます。' : `土曜日限定。<wbr>90分${yen(P.alcoholPlan)}円`;
   $$('.tdy').forEach(o => {
     if (!list.length) {
-      o.outerHTML = `<p class="tdn">${all ? '今日の<wbr>予定は、<wbr>決まり<wbr>次第掲載します。' : `今日は<wbr>定休日です。<wbr>次の<wbr>営業日は<wbr>${jp(openDay(TODAY))}です。`}</p>`;
+      o.outerHTML = `<p class="tdn">${all ? '今日の<wbr>予定は、<wbr>決まり<wbr>次第掲載します。' : `今日は<wbr>${restName(TODAY)}です。<wbr>次の<wbr>営業日は<wbr>${jp(openDay(TODAY))}です。`}</p>`;
       return;
     }
     o.innerHTML = list.map(e => `<li><a class="b zi" href="#" role="button" ${actionOf(e.event)} data-day="${TODAY}"><span class="im"><img src="${picture(e)}" alt=""></span><span class="tm${/\d/.test(e.start) ? '' : ' j'}">${e.start}</span><b>${nameOf(e.event)}</b><span class="ds">${text(e)}</span></a></li>`).join('');
@@ -343,7 +345,7 @@ function myPage() {
 /* ---------- 予定のページ ---------- */
 function dayList() {
   const k = S.day, all = eventsOn(k);
-  if (!all) return `<h3>定休日</h3><p>${jp(k)}はお休みです。</p>`;
+  if (!all) return `<h3>${restName(k)}</h3><p>${jp(k)}はお休みです。</p>`;
   if (!all.length) return `<h3>${jp(k)}</h3><p>この<wbr>日の<wbr>予定は、<wbr>決まり<wbr>次第掲載します。</p>`;
   const list = all.filter(e => S.filter === 'all' || e.kind === S.filter || (S.filter === 'e' && !/\d/.test(e.start)));
   if (!list.length) return `<h3>${jp(k)}</h3><p>該当する<wbr>予定は<wbr>ありません。</p>`;

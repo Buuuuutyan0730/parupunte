@@ -4716,7 +4716,7 @@
     { t: 'freeroll', wd: [0, 1, 2, 4, 6] }, { t: 'lajin', wd: [5] }, { t: 'kashi', date: '2026-12-26' }, { t: 'tag', date: '2026-12-26' },
     { t: 'biollante', wd: [0] }, { t: 'jumbo', date: '2026-12-30' }, { t: 'nomi', wd: [6] }, { t: 'ring', wd: [0, 1, 2, 4, 5, 6] },
   ];
-  const stHoliday = new Set(), stWork = new Set(); // 休みにした日／定休日だけど開ける日
+  const stHoliday = new Set(['2026-12-31', '2027-01-01', '2027-01-02', '2027-01-03']), stWork = new Set(); // 休みにした日／定休日だけど開ける日
   let stDev = 'sp';
   const stNow = {}; // 「写真」で変えたもの。鍵は「場所」か「場所-sp / 場所-pc」
   /* 予定に付ける写真。用意してあるもの（mine に、手持ちから入れたものが加わる） */
