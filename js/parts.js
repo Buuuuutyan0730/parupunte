@@ -42,26 +42,26 @@
   <dialog id="dg" aria-labelledby="dgt"></dialog>
   <dialog id="mn" aria-label="メニュー">
     <div>
-      <div class="space-844">
+      <div class="site-menu">
         <header class="site-menu-header">
           <a class="site-header-link" href="index.html" aria-label="パルプンテ ホーム"><img class="site-menu-photo" src="img/logo-yoko-purple.svg" alt=""></a>
           <a class="site-header-link-4" href="#" role="button" data-close aria-label="メニューを閉じる">
             <svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="24"><path d="M4 4l16 16M20 4L4 20"/></svg>
           </a>
         </header>
+        <div class="site-menu-top">
+          <a class="b site-menu-main" href="mypage.html"><svg aria-hidden="true" fill="none" height="26" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewBox="0 0 24 24" width="26"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.200-4 4.300-6 8-6s6.800 2 8 6"/></svg>マイページ</a>
+          <a class="b site-menu-main site-menu-sub" href="#" role="button" data-m="checkin"><svg aria-hidden="true" fill="none" height="26" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="26"><rect height="18" rx="2.500" width="12" x="6" y="3"/><path d="M9.500 11.500l2 2 3.500-4"/></svg>受付</a>
+        </div>
         <nav class="site-menu-nav" aria-label="メニュー">
           <a class="tx lt site-menu-link" href="schedule.html"><span class="ti"><span class="site-menu-label">SCHEDULE</span><span class="site-menu-label-2">予定</span></span></a>
-          <a class="tx lt site-menu-link" href="games.html"><span class="ti"><span class="site-menu-label">GAMES</span><span class="site-menu-label-2">遊び方</span></span></a>
           <a class="tx lt site-menu-link" href="price.html"><span class="ti"><span class="site-menu-label">PRICE</span><span class="site-menu-label-2">料金</span></span></a>
+          <a class="tx lt site-menu-link" href="games.html"><span class="ti"><span class="site-menu-label">GAMES</span><span class="site-menu-label-2">遊び方</span></span></a>
           <a class="tx lt site-menu-link" href="first.html"><span class="ti"><span class="site-menu-label">FIRST</span><span class="site-menu-label-2">はじめての方へ</span></span></a>
-          <a class="tx lt site-menu-link" href="about.html"><span class="ti"><span class="site-menu-label">ABOUT</span><span class="site-menu-label-2">パルプンテについて</span></span></a>
           <a class="tx lt site-menu-link" href="access.html"><span class="ti"><span class="site-menu-label">ACCESS</span><span class="site-menu-label-2">場所・営業時間</span></span></a>
           <a class="tx lt site-menu-link" href="faq.html"><span class="ti"><span class="site-menu-label">FAQ</span><span class="site-menu-label-2">よくある質問</span></span></a>
-          <a class="tx lt site-menu-link" href="mypage.html"><span class="ti"><span class="site-menu-label">MY PAGE</span><span class="site-menu-label-2">マイページ</span></span></a>
+          <a class="tx lt site-menu-link" href="about.html"><span class="ti"><span class="site-menu-label">ABOUT</span><span class="site-menu-label-2">パルプンテについて</span></span></a>
         </nav>
-        <div class="site-menu-box">
-          <a class="b site-menu-link-2" href="#" role="button" data-m="checkin">受付</a>
-        </div>
       </div>
     </div>
   </dialog>`;

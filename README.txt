@@ -30,7 +30,8 @@
   js/site.js        動き全般
   js/fit.js         画面の幅に合わせる処理
   js/jar.js, js/matter.min.js   トップの瓶の動き
-  img/              写真、動画、ロゴ      img/illust/   イラスト
+  fonts/            文字の形（使う字だけを入れた軽いもの）
+  img/              写真、動画、ロゴ（-sp と -s は、スマホや小さい枠で使う軽い写真）      img/illust/   イラスト
 
 ■ 文章を直すとき
   各ページの .html を直します。文の中の <wbr> は「ここで改行してよい」という印です。

@@ -16,7 +16,7 @@
 <link rel="icon" href="img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Murecho:wght@400;500;700;900&family=Unbounded:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Murecho:wght@400;500;700;900&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/pages.css">
@@ -28,7 +28,7 @@
   <site-header></site-header>
   <main>
       <div class="rental-box">
-        <img class="rental-photo" src="img/game-rental.webp" alt="紫の卓といすが並ぶ店内の写真" loading="lazy">
+        <img fetchpriority="high" class="rental-photo" src="img/game-rental.webp" alt="紫の卓といすが並ぶ店内の写真">
         <span class="rental-label" aria-hidden="true"></span>
         <h1 class="rental-title"><span class="cover-title-en">RENTAL</span><span class="cover-title-ja">貸卓</span></h1>
       </div>

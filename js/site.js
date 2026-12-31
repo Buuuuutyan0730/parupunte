@@ -80,7 +80,7 @@ function openDialog(title, body, foot) {
 const row = (a, b, s = '') => `<div class="rw"><span>${a}${s ? `<small>${s}</small>` : ''}</span><span>${b}</span></div>`;
 const CLOSE = ['閉じる', ''];
 const pills = (name, list, now, look = '') => `<div class="pg ${look}">${list.map(([v, label]) => `<button type="button" class="pill" data-p="${name}" data-v="${v}" aria-pressed="${v == now}">${label}</button>`).join('')}</div>`;
-const stepper = (name, v, unit, min, max) => `<div class="stp"><button type="button" data-st="${name}" data-by="-1" aria-label="減らす" ${v <= min ? 'disabled' : ''}>−</button><b>${v}<span style="font:700 14px Murecho;margin-left:4px">${unit}</span></b><button type="button" data-st="${name}" data-by="1" aria-label="増やす" ${v >= max ? 'disabled' : ''}>＋</button></div>`;
+const stepper = (name, v, unit, min, max) => `<div class="stp"><button type="button" data-st="${name}" data-by="-1" aria-label="減らす" ${v <= min ? 'disabled' : ''}>−</button><b>${v}<span style="font:700 14px ParuMurecho, Murecho;margin-left:4px">${unit}</span></b><button type="button" data-st="${name}" data-by="1" aria-label="増やす" ${v >= max ? 'disabled' : ''}>＋</button></div>`;
 
 dg.addEventListener('click', e => {
   if (e.target === dg) return closeDialog();
@@ -114,11 +114,11 @@ function openCalendar(title, now, onPick, onCancel) {
   let cells = [...WEEK].map((w, i) => `<span class="${i === 6 ? 'sat' : i ? '' : 'sun'}">${w}</span>`).join('') + '<span></span>'.repeat(first.getDay());
   for (let i = 1; i <= last; i++) {
     const k = toKey(new Date(first.getFullYear(), first.getMonth(), i)), list = eventsOn(k), off = k < TODAY || !list;
-    const marks = off ? (list ? '' : '<small style="font:400 10px Murecho">休</small>')
+    const marks = off ? (list ? '' : '<small style="font:400 10px ParuMurecho, Murecho">休</small>')
       : [...new Set(list.map(x => x.kind))].filter(x => x !== 'r').map(x => `<u style="background:${MARK[x]}"></u>`).join('');
     cells += `<button type="button" data-d="${k}" ${off ? 'disabled' : ''} aria-pressed="${k === now}" aria-label="${jp(k)}${list ? '' : ' ' + restName(k)}">${i}<i>${marks}</i></button>`;
   }
-  openDialog(title, `<div class="cm"><button type="button" class="ar" data-cm="-1" aria-label="前の月" ${month ? '' : 'disabled'}>‹</button><span>${first.getFullYear()}年${first.getMonth() + 1}月</span><button type="button" class="ar" data-cm="1" aria-label="次の月" ${month ? 'disabled' : ''}>›</button></div><div class="cal" style="min-height:374px;align-content:start">${cells}</div><div class="lg"><span><u style="background:${MARK.t}"></u>トーナメント</span><span><u style="background:${MARK.e}"></u>お得な日</span><span>休　定休日</span></div>`,
+  openDialog(title, `<div class="cm"><button type="button" class="ar" data-cm="-1" aria-label="前の月" ${month ? '' : 'disabled'}>‹</button><span>${first.getFullYear()}年${first.getMonth() + 1}月</span><button type="button" class="ar" data-cm="1" aria-label="次の月" ${month ? 'disabled' : ''}>›</button></div><div class="cal" style="min-height:374px;align-content:start">${cells}</div><div class="lg"><span><u style="background:${MARK.t}"></u>トーナメント</span><span><u style="background:${MARK.e}"></u>お得な日</span><span>休　お休み</span></div>`,
     [[onCancel ? '戻る' : '閉じる', '', onCancel]]);
   $('.bd', dg).onclick = e => {
     const m = e.target.closest('[data-cm]'), d = e.target.closest('[data-d]');
@@ -137,7 +137,7 @@ const TICKETS = [['アルコール券', '7枚', 'お酒1杯と引き換え', '']
 
 /* ---------- data-m="名前" の付いたボタンを押したときの動き ---------- */
 const ACTIONS = {
-  menu() { $('#mn').showModal(); },
+  menu() { const m = $('#mn'); m.showModal(); m.scrollTop = 0; if (document.activeElement) document.activeElement.blur(); },
   checkin() {
     if (!S.user) return openDialog('受付', `<p>会員の<wbr>方は、<wbr>受付番号を<wbr>スタッフに<wbr>見せるだけで<wbr>受付が<wbr>完了します。</p><p>はじめての<wbr>方は、<wbr>お店で<wbr>スタッフに<wbr>お声がけください。</p><div style="display:grid;gap:12px"><button type="button" class="bt f" data-g="login">ログインして番号を表示</button><button type="button" class="bt" data-g="register">会員登録する</button></div>`, [CLOSE]);
     openDialog('受付番号', `<p>この<wbr>画面を<wbr>スタッフに<wbr>見せてください。</p><div class="num">会員番号<b>${S.user.num}</b>${esc(S.user.nick)} さん</div><p>受付が<wbr>完了すると、<wbr>マイページで<wbr>現在の<wbr>お会計を<wbr>確認できます。</p>`, [CLOSE]);
@@ -268,7 +268,7 @@ function paintToday() {
   $$('[data-n=today]').forEach(e => { e.textContent = jp(TODAY); });
   const last = (all || []).filter(e => e.kind === 't' && e.end).map(e => e.end).sort().pop();
   $$('[data-n=uke]').forEach(e => { e.innerHTML = last ? `※トーナメントの<wbr>受付は<wbr>${last}までです` : ''; });
-  const picture = e => e.photo ? e.photo : e.event === 'ring' ? 'img/game-rental.webp' : e.event === 'nomi' ? 'img/illust/nomi-250.svg' : `img/illust/${T[e.event].todayImage}.svg`;
+  const picture = e => e.photo ? e.photo : e.event === 'ring' ? 'img/game-rental-s.webp' : e.event === 'nomi' ? 'img/illust/nomi-250.svg' : `img/illust/${T[e.event].todayImage}.svg`;
   const text = e => e.event === 'freeroll' ? `参加費無料で<wbr>遊べる<wbr>トーナメント。<wbr>受付は<wbr>${e.end}まで<br>※入場料・ドリンク代は<wbr>別途かかります`
     : e.kind === 't' ? T[e.event].about + (e.end ? `<br>受付は<wbr>${e.end}まで` : '')
       : e.kind === 'r' ? '入退場は<wbr>自由です。<wbr>帰りたい<wbr>ときに<wbr>帰れます。' : `土曜日限定。<wbr>90分${yen(P.alcoholPlan)}円`;
@@ -339,7 +339,7 @@ function myPage() {
  <section><h2>持っている券</h2>${empty ? NONE : TICKETS.map((t, i) => `<button type="button" class="rw ln" data-m="ticket" data-arg="${i}"><span><b>${t[0]}</b><small>${t[2]}</small></span><span>${t[1]}</span></button>`).join('')}</section>
  <section><h2>来店予定</h2>${plans.length ? plans.map(d => line('plan', jp(d), S.plans[d].h, d)).join('') : NONE}<button type="button" class="bt w100" data-m="visit">来店予定を登録</button></section>
  <section><h2>参加履歴</h2>${empty ? NONE : row('ラ・ジーン', '2位', '12月11日（金）') + row('フリーロール', '5位', '11月14日（土）')}</section>
- <section><h2>設定</h2><div class="rw"><span>来店予定のニックネーム</span><span class="yn" style="margin:0;width:216px"><button type="button" class="pill" data-sh="1" aria-pressed="${!!S.show}">公開する</button><button type="button" class="pill" data-sh="0" aria-pressed="${!S.show}">公開しない</button></span></div>${line('pin', '暗証番号の変更', '›')}${line('out', 'ログアウト', '›')}<button type="button" class="rw ln" data-m="quit" style="color:#A82A32"><b>退会</b><span>›</span></button></section></div>`;
+ <section><h2>設定</h2><div class="rw"><span>来店予定の<wbr>ニックネーム</span><span class="yn" style="margin:0;width:216px;flex:none"><button type="button" class="pill" data-sh="1" aria-pressed="${!!S.show}">公開する</button><button type="button" class="pill" data-sh="0" aria-pressed="${!S.show}">公開しない</button></span></div>${line('pin', '暗証番号の変更', '›')}${line('out', 'ログアウト', '›')}<button type="button" class="rw ln" data-m="quit" style="color:#A82A32"><b>退会</b><span>›</span></button></section></div>`;
 }
 
 /* ---------- 予定のページ ---------- */
@@ -353,7 +353,7 @@ function dayList() {
     const t = T[e.event], ring = e.kind === 'r', timed = /\d/.test(e.start);
     const about = t ? t.about : ring ? '入退場は<wbr>自由です。<wbr>帰りたい<wbr>ときに<wbr>帰れます。' : '土曜日限定。90分間、お酒が飲み放題です。';
     const price = t ? t.fee : ring ? yen(SITE.rates[0].min) + '円から' : yen(P.alcoholPlan) + '円';
-    return `<h3>${nameOf(e.event)}</h3><p>${about}</p><button type="button" class="slot" ${actionOf(e.event)} data-day="${k}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5B34B8" stroke-width="3" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle></svg><span class="t">${timed ? e.start : `<span style="font-family:Murecho">${e.start}</span>`}${e.end ? ` <small>– ${e.end}</small>` : ''}</span><span class="p">${price}</span><span class="n">${t ? (e.end ? '受付時間' : '') : ring ? '途中参加できます' : '20歳以上の方'}</span><span class="s">詳しく見る</span></button>`;
+    return `<h3>${nameOf(e.event)}</h3><p>${about}</p><button type="button" class="slot" ${actionOf(e.event)} data-day="${k}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5B34B8" stroke-width="3" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle></svg><span class="t">${timed ? e.start : `<span style="font-family:ParuMurecho, Murecho">${e.start}</span>`}${e.end ? ` <small>– ${e.end}</small>` : ''}</span><span class="p">${price}</span><span class="n">${t ? (e.end ? '受付時間' : '') : ring ? '途中参加できます' : '20歳以上の方'}</span><span class="s">詳しく見る</span></button>`;
   }).join('');
 }
 const dayBar = () => days.map(k => {
@@ -493,3 +493,21 @@ readTrail(performance.getEntriesByType('navigation')[0]?.type === 'back_forward'
 if (PAGE === 'mypage') runAfter();
 /* 戻るボタンで戻ってきたときも、窓を閉じて最新にする */
 addEventListener('pageshow', e => { if (e.persisted) { readTrail(true); closeDialog(); if ($('#mn').open) $('#mn').close(); try { Object.assign(S, JSON.parse(sessionStorage.getItem('state'))); } catch (x) { /* そのまま */ } paint(); playVideos(); } });
+
+/* ---------- 速く見せるための準備 ---------- */
+/* 動画と流れる絵は、画面に見えている間だけ動かす */
+if ('IntersectionObserver' in window) {
+  const eye = new IntersectionObserver(list => list.forEach(({ target: t, isIntersecting: on }) => {
+    if (t.tagName !== 'VIDEO') t.style.animationPlayState = on ? '' : 'paused';
+    else if (on) playVideos(); else t.pause();
+  }), { rootMargin: '100px 0px' });
+  $$('video, .mq').forEach(e => eye.observe(e));
+}
+/* 表示が終わったら、下のほうの写真と、次に開きそうなページを先に読んでおく */
+addEventListener('load', () => setTimeout(() => {
+  if (navigator.connection?.saveData) return;
+  $$('img[loading=lazy]').forEach(i => { i.loading = 'eager'; });
+  if (!location.protocol.startsWith('http')) return;
+  const pages = new Set($$('a[href$=".html"]').map(a => a.href).filter(h => h.startsWith(location.origin) && h !== location.href));
+  pages.forEach(h => fetch(h, { priority: 'low' }).catch(() => { /* 読めなくても問題ない */ }));
+}, 600));

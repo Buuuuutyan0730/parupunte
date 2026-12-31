@@ -104,8 +104,8 @@
 .site-footer-box-3 {
   border-top: 1px solid #D5CCE6;
 }
-.space-844 {
-  height: 844px;
+.site-menu {
+  padding-bottom: 32px;
 }
 .site-menu-header {
   display: flex;
@@ -119,46 +119,58 @@
   display: block;
   height: 36px;
 }
+/* 上の大きなボタン（よく使うもの） */
+.site-menu-top {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 24px 24px 0;
+}
+.site-menu-main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 104px;
+  border-radius: 12px;
+  background: #33196B;
+  color: #FFFFFF;
+  font-size: 17px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.site-menu-main.site-menu-sub {
+  box-sizing: border-box;
+  border: 2px solid #33196B;
+  background: none;
+  color: #33196B;
+}
 .site-menu-nav {
   display: grid;
-  gap: 16px;
-  padding: 28px 48px 28px;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 12px;
+  padding: 20px 24px 0;
 }
 .site-menu-link {
-  display: block;
-  min-height: 44px;
+  display: flex;
+  align-items: center;
+  min-height: 88px;
+  border-bottom: 1px solid #D5CCE6;
   color: #33196B;
   text-decoration: none;
   line-height: 1.5;
 }
 .site-menu-label {
   display: block;
-  font-family: 'Unbounded', Arial, sans-serif;
+  font-family: ParuUnbounded, Unbounded, Arial, sans-serif;
   font-weight: 700;
-  font-size: 26px;
-  line-height: 1.35;
+  font-size: 19px;
+  line-height: 1.4;
 }
 .site-menu-label-2 {
   font-size: 14px;
   font-weight: 500;
-}
-.site-menu-box {
-  padding: 0 48px;
-}
-.site-menu-link-2 {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 56px;
-  padding: 0 28px;
-  box-sizing: border-box;
-  border-radius: 8px;
-  background: #33196B;
-  color: #FFFFFF;
-  font-size: 16px;
-  font-weight: 700;
-  text-decoration: none;
-  width: 160px;
 }
 .band {
   background: #FFFFFF;
@@ -195,7 +207,7 @@
   color: #33196B;
 }
 .debut-price {
-  font-family: 'Unbounded', Arial, sans-serif;
+  font-family: ParuUnbounded, Unbounded, Arial, sans-serif;
   font-weight: 700;
   line-height: 1.2;
 }
@@ -219,7 +231,7 @@
 }
 .section-title-en {
   display: block;
-  font-family: 'Unbounded', Arial, sans-serif;
+  font-family: ParuUnbounded, Unbounded, Arial, sans-serif;
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: .01em;
@@ -309,7 +321,7 @@
 }
 .page-title-en {
   display: block;
-  font-family: 'Unbounded', Arial, sans-serif;
+  font-family: ParuUnbounded, Unbounded, Arial, sans-serif;
   font-weight: 700;
 }
 .page-title-ja {
@@ -410,7 +422,7 @@
 }
 .cover-title-en {
   display: block;
-  font-family: 'Unbounded', Arial, sans-serif;
+  font-family: ParuUnbounded, Unbounded, Arial, sans-serif;
   font-weight: 700;
 }
 .cover-title-ja {
@@ -458,7 +470,7 @@
   line-height: 1.5;
 }
 .flow-number {
-  font-family: 'Unbounded', Arial, sans-serif;
+  font-family: ParuUnbounded, Unbounded, Arial, sans-serif;
   font-weight: 700;
   line-height: 1;
   color: #5B34B8;
@@ -522,7 +534,7 @@
   text-align: right;
 }
 .rate-number {
-  font-family: 'Unbounded', Arial, sans-serif;
+  font-family: ParuUnbounded, Unbounded, Arial, sans-serif;
   font-weight: 700;
   line-height: 1.25;
 }
@@ -558,7 +570,7 @@
   font-size: 14px;
 }
 .table-number {
-  font-family: 'Unbounded', Arial, sans-serif;
+  font-family: ParuUnbounded, Unbounded, Arial, sans-serif;
   font-weight: 700;
   line-height: 1.25;
 }
@@ -570,7 +582,7 @@
 }
 .faq-q {
   flex: none;
-  font-family: 'Unbounded', Arial, sans-serif;
+  font-family: ParuUnbounded, Unbounded, Arial, sans-serif;
   font-weight: 700;
   font-size: 18px;
   color: #5B34B8;
